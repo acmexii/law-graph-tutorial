@@ -223,3 +223,7 @@ article del { color: var(--mute); text-decoration-thickness: 1.5px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .home-foot img { filter: invert(1) hue-rotate(180deg); } }
 @media (max-width: 1200px) { .wrap.home-wrap { grid-template-columns: 260px minmax(0, 1fr); } .home .tracks, .home .limits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 860px) { .wrap.home-wrap { grid-template-columns: minmax(0, 1fr); } .doc.home { padding: 20px 16px 0; } .home .hero { padding: 26px 20px; } .home .hero-title { font-size: 1.7rem; } .home .tracks, .home .limits { grid-template-columns: 1fr; } }
+/* 장 상단 데모영상 링크 버튼 */
+article .demo-link { margin: 1.2em 0 0; }
+article .demo-link a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; }
+article .demo-link a:hover { filter: brightness(1.08); text-decoration: none; }

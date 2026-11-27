@@ -44,7 +44,7 @@
 <div class="nav-group">GraphRAG + Claude Code로 구현</div>
 <div class="nav-part">시작하기</div>
 <ul>
-<li><a href="index.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
+<li><a href="overview.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
 </ul>
 <div class="nav-part">이론</div>
 <ul>
@@ -232,16 +232,20 @@
 <p><strong>왜 하나요?</strong> 보고서는 매일 사람이 읽는 결과물입니다. 「보기 좋게」가 아니라 「무엇을 기준으로 나누고, 무엇을 먼저 보여 줄지」를 구체적으로 말해야 에이전트가 정확히 고칩니다. 여기서 정한 형식은 다음 단계에서 스킬에 그대로 담깁니다.</p>
 </li>
 <li>
-<p><strong>미션: 유해화학물질 인허가 알림 Agent를 만들어 봅니다.</strong> 같은 방법으로 이번에는 「화학물질관리법」 등 <strong>유해화학물질</strong> 인허가의 근거 법령과 하위 행정규칙을 매일 보고받는 Agent를 직접 만들어 봅니다. 위 4~6단계의 요청에서 「위험물」을 「유해화학물질」로 바꿔 시작하면 됩니다.</p>
-<p><strong>왜 하나요?</strong> 같은 요청을 다른 인허가 분야에 그대로 적용해 보면, 무엇이 분야마다 달라지고(근거 법령, 소관 기관) 무엇이 같은지(개정 비교, 보고 형식, 예약) 드러납니다. 이 차이가 다음 단계에서 스킬을 일반화하는 기준이 됩니다.</p>
+<p><strong>미션: 유해화학물질 인허가 알림 Agent를 만들어 봅니다.</strong> 같은 방법으로 이번에는 「화학물질관리법」 등 <strong>유해화학물질</strong> 인허가의 근거 법령과 하위 행정규칙을 매일 보고받는 Agent를 직접 만들어 봅니다. 먼저 2단계처럼 <strong>프로젝트</strong> 탭에서 새 프로젝트를 만들어 이름을 <code>유해화학물질 인허가 Agent</code>로 정하고, 그 프로젝트의 대화창에서 위 4~6단계의 요청을 「위험물」 대신 「유해화학물질」로 바꿔 차례로 입력합니다.</p>
+<p><strong>왜 하나요?</strong> 같은 요청을 다른 인허가 분야에 그대로 적용해 보면, 무엇이 분야마다 달라지고(근거 법령, 소관 기관) 무엇이 같은지(개정 비교, 보고 형식, 예약) 드러납니다. 이 차이가 다음 단계에서 스킬을 일반화하는 기준이 됩니다. 분야마다 프로젝트를 나누면 두 Agent의 대화와 예약이 섞이지 않아, 무엇이 달라졌는지 비교하기도 쉽습니다.</p>
 </li>
 <li>
-<p><strong>스킬로 만들어 GitHub에 공유합니다.</strong> 지금까지 다듬은 업무 방법을 다른 인허가 분야에도 쓸 수 있는 <strong>스킬(SKILL)</strong>로 일반화하게 합니다.</p>
+<p><strong>스킬로 만들어 GitHub에 공유합니다.</strong> <code>위험물 인허가 Agent</code> 프로젝트로 돌아가, 지금까지 다듬은 업무 방법을 다른 인허가 분야에도 쓸 수 있는 <strong>스킬(SKILL)</strong>로 일반화하게 합니다.</p>
 <p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
 <div class="copy hl"><pre><span></span><code>다른 인허가 분야에도 적용할 수 있도록 일반화하여 스킬로 생성해 줘
 </code></pre></div>
 
-<p>스킬이 만들어지면 내 GitHub에 올리게 합니다. 에이전트가 저장소 주소나 접근 권한을 물으면 GitHub 저장소 정보를 입력합니다. 저장소 이름은 예를 들어 <code>skill-permit-law-monitor</code>처럼 정합니다.</p>
+<p>스킬이 만들어지면 내 GitHub에 올리게 합니다. 에이전트가 저장소 주소나 접근 권한을 물으면 GitHub 저장소 정보를 입력합니다. 이 튜토리얼에서는 스킬과 저장소 이름을 <code>skill-permit-law-monitor</code>로 부릅니다.</p>
+<div class="admonition note">
+<p class="admonition-title">스킬 이름은 만들 때마다 달라질 수 있습니다</p>
+<p>스킬 이름은 에이전트가 내용을 보고 정하므로, 같은 요청이라도 만들 때마다 다르게 나올 수 있습니다(예: <code>permit-law-monitor</code>, <code>law-amendment-monitor</code>). 원하는 이름이 있으면 「스킬 이름은 <code>skill-permit-law-monitor</code>로 해 줘」처럼 함께 요청합니다. 다른 이름으로 만들어졌다면, 이후 단계와 다음 장에서 <code>skill-permit-law-monitor</code> 자리에 실제 이름을 넣어 따라 합니다.</p>
+</div>
 <p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
 <div class="copy hl"><pre><span></span><code>생성된 스킬을 내 Github에 푸쉬해
 </code></pre></div>
@@ -312,7 +316,7 @@
 </tbody>
 </table>
 <p><strong>왜 중요한가요?</strong> 자율 에이전트를 쓰면 코드 없이도 몇 번의 대화로 쓸 만한 업무 자동화를 만들 수 있습니다. 다만 결과가 맞는지는 사람이 원문과 대조해 확인해야 하고, 다듬은 업무 방법은 스킬로 남겨야 다른 곳에서 다시 쓸 수 있습니다.</p>
-<p><strong>다음 장에서 할 일:</strong> 이 장에서 GitHub에 올린 스킬을 <strong>Claude Desktop</strong>에 설치해, 같은 방식으로 「폐기물」 법령 모니터를 만들고 매일 9시 예약 작업으로 등록합니다.</p>
+<p><strong>다음 장에서 할 일:</strong> 이 장에서 GitHub에 올린 <code>skill-permit-law-monitor</code> 스킬을 <strong>Claude Desktop</strong>에 설치해, 같은 방식으로 「폐기물」 법령 모니터를 만들고 매일 9시 예약 작업으로 등록합니다.</p>
 <h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
 <details class="answer">
 <summary>개정이 없는 날에도 「없다」는 보고를 받게 한 이유는 무엇인가요?</summary>

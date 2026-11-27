@@ -23,7 +23,7 @@
 <body>
 <header class="top">
   <button class="menu-btn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 GraphRAG 실습 · Neo4j×Claude</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 개정 추적 에이전트 구현 PBL</span></a>
   <div class="search">
     <input id="q" type="search" placeholder="검색 (예: Create instance, env.ps1, MERGE, read-cypher)" autocomplete="off" aria-label="튜토리얼 검색">
     <div id="results" class="results" hidden></div>
@@ -35,24 +35,41 @@
   </nav>
 </header>
 <div class="wrap">
-  <aside id="side" class="side"><div class="nav-part">시작하기</div><ul>
+  <aside id="side" class="side compact"><div class="nav-group">자율 Agent로 구현</div>
+<ul>
+<li><a href="agent-hark.html"><span class="n">01</span>Hark Pro로 심플 구현해 보기</a></li>
+<li><a href="agent-claude.html"><span class="n">02</span>프론티어 모델(Claude) 스킬로 구현하기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">GraphRAG + Claude Code로 구현</div>
+<div class="nav-part">시작하기</div>
+<ul>
 <li><a href="index.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
 </ul>
-<div class="nav-part">이론</div><ul>
+<div class="nav-part">이론</div>
+<ul>
 <li><a href="understand-graph.html"><span class="n">02</span>Graph 와 GraphRAG 동작 과정</a></li>
 </ul>
-<div class="nav-part">준비</div><ul>
+<div class="nav-part">준비</div>
+<ul>
 <li><a href="neo4j-windows.html"><span class="n">03</span>Neo4j Desktop 설치하기</a></li>
 <li><a href="cypher-basics.html"><span class="n">04</span>Cypher 기초</a></li>
 </ul>
-<div class="nav-part">구축</div><ul>
+<div class="nav-part">구축</div>
+<ul>
 <li><a href="schema.html"><span class="n">05</span>골든 퀘스천에서 스키마 설계하기</a></li>
 <li><a href="ingest.html"><span class="n">06</span>인제스천 바이브 코딩: PDF → 조·항·호 → Neo4j</a></li>
 <li><a href="disambiguation.html" class="on" aria-current="page"><span class="n">07</span>엔티티 추출과 중의성 해소</a></li>
 </ul>
-<div class="nav-part">질의</div><ul>
+<div class="nav-part">질의</div>
+<ul>
 <li><a href="mcp.html"><span class="n">08</span>Neo4j MCP 서버 연결</a></li>
 <li><a href="questions.html"><span class="n">09</span>골든 퀘스천 5개 묻기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">온톨로지 학습용 도구</div>
+<ul>
+<li><a href="ontology-studio.html"><span class="n">01</span>Ontological Studio</a></li>
 </ul></aside>
   <main class="doc">
     <div class="crumb">구축<span class="chap">7</span></div>

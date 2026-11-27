@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hark Pro로 심플 구현해 보기 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼</title>
+<meta name="description" content="자율 에이전트 서비스 Hark Pro에 말로 요청해 「위험물 인허가 법령 개정 알림 Agent」를 만듭니다. 매일 아침 9시에 개정된 조문과 하위 행정규칙을 메일로 받아 보게 하고, 결과를 다듬은 뒤 다른 인허가 분야에도 쓸 수 있도록 스킬(SKILL)로 일반화해 내 GitHub에 올립니다.">
+<link rel="canonical" href="https://www.uengine.org/docs/graphrag-law-windows/agent-hark.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Hark Pro로 심플 구현해 보기 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼">
+<meta property="og:description" content="자율 에이전트 서비스 Hark Pro에 말로 요청해 「위험물 인허가 법령 개정 알림 Agent」를 만듭니다. 매일 아침 9시에 개정된 조문과 하위 행정규칙을 메일로 받아 보게 하고, 결과를 다듬은 뒤 다른 인허가 분야에도 쓸 수 있도록 스킬(SKILL)로 일반화해 내 GitHub에 올립니다.">
+<meta property="og:url" content="https://www.uengine.org/docs/graphrag-law-windows/agent-hark.html">
+<meta property="og:image" content="https://www.uengine.org/docs/graphrag-law-windows/img/article15-graph.webp">
+<link rel="icon" href="https://www.uengine.org/images/favicon.png" type="image/png" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/code.css">
+<script>try{var t=localStorage.getItem('inddocs-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DTYBRCZDQ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0DTYBRCZDQ');</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1869530160891593');if(window.top===window.self)fbq('track','PageView');</script>
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 개정 추적 에이전트 구현 PBL</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="검색 (예: Create instance, env.ps1, MERGE, read-cypher)" autocomplete="off" aria-label="튜토리얼 검색">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links">
+    <a href="https://www.uengine.org/contents/axschool.html">AX School</a>
+    <a href="https://www.uengine.org/index.html">uEngine</a>
+    <button id="theme" type="button" aria-label="낮/밤 테마 바꾸기">◐</button>
+  </nav>
+</header>
+<div class="wrap">
+  <aside id="side" class="side compact"><div class="nav-group">자율 Agent로 구현</div>
+<ul>
+<li><a href="agent-hark.html" class="on" aria-current="page"><span class="n">01</span>Hark Pro로 심플 구현해 보기</a></li>
+<li><a href="agent-claude.html"><span class="n">02</span>프론티어 모델(Claude) 스킬로 구현하기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">GraphRAG + Claude Code로 구현</div>
+<div class="nav-part">시작하기</div>
+<ul>
+<li><a href="index.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
+</ul>
+<div class="nav-part">이론</div>
+<ul>
+<li><a href="understand-graph.html"><span class="n">02</span>Graph 와 GraphRAG 동작 과정</a></li>
+</ul>
+<div class="nav-part">준비</div>
+<ul>
+<li><a href="neo4j-windows.html"><span class="n">03</span>Neo4j Desktop 설치하기</a></li>
+<li><a href="cypher-basics.html"><span class="n">04</span>Cypher 기초</a></li>
+</ul>
+<div class="nav-part">구축</div>
+<ul>
+<li><a href="schema.html"><span class="n">05</span>골든 퀘스천에서 스키마 설계하기</a></li>
+<li><a href="ingest.html"><span class="n">06</span>인제스천 바이브 코딩: PDF → 조·항·호 → Neo4j</a></li>
+<li><a href="disambiguation.html"><span class="n">07</span>엔티티 추출과 중의성 해소</a></li>
+</ul>
+<div class="nav-part">질의</div>
+<ul>
+<li><a href="mcp.html"><span class="n">08</span>Neo4j MCP 서버 연결</a></li>
+<li><a href="questions.html"><span class="n">09</span>골든 퀘스천 5개 묻기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">온톨로지 학습용 도구</div>
+<ul>
+<li><a href="ontology-studio.html"><span class="n">01</span>Ontological Studio</a></li>
+</ul></aside>
+  <main class="doc">
+    <div class="crumb">자율 Agent로 구현<span class="chap"></span></div>
+    <h1>Hark Pro로 심플 구현해 보기</h1>
+    <article>
+<blockquote>
+<p>자율 에이전트 서비스 Hark Pro에 말로 요청해 「위험물 인허가 법령 개정 알림 Agent」를 만듭니다. 매일 아침 9시에 개정된 조문과 하위 행정규칙을 메일로 받아 보게 하고, 결과를 다듬은 뒤 다른 인허가 분야에도 쓸 수 있도록 스킬(SKILL)로 일반화해 내 GitHub에 올립니다.</p>
+</blockquote>
+<h2 id="무엇을-왜">무엇을 · 왜<a class="anchor" href="#무엇을-왜" title="Permanent link">#</a></h2>
+<div class="admonition note">
+<p class="admonition-title">「자율 Agent로 구현」 튜토리얼</p>
+<p>이 튜토리얼은 같은 업무, 즉 <strong>법령 개정 추적</strong>을 두 가지 예시로 구현합니다. 01(이 장)은 자율 에이전트 서비스 <strong>Hark Pro</strong>로, 02는 범용 프론티어 모델 <strong>Claude의 스케줄러(예약된 작업)</strong>로 만듭니다. 코드 없이 말로 요청해 에이전트를 만들고, 그 업무 방법을 스킬로 남겨 다른 AI에서 다시 쓰는 흐름입니다. 메뉴 아래쪽의 「GraphRAG + Claude Code로 구현」은 법령을 그래프로 만들어 근거 조문을 정확히 짚어 답하게 하는 별도의 튜토리얼입니다.</p>
+</div>
+<p>회사가 위험물을 저장·취급하려면 「위험물안전관리법」에 따른 인허가를 받고, 법과 그 아래 고시·훈령·예규가 바뀔 때마다 지켜야 할 내용을 다시 확인해야 합니다. 담당자가 매일 국가법령정보센터를 들어가 개정 여부를 살피기는 어렵습니다. 이 일을 <strong>에이전트(Agent)</strong>에게 맡겨 봅니다.</p>
+<p>에이전트는 목표를 받으면 필요한 정보를 스스로 찾고, 도구를 골라 쓰고, 결과를 정리해 보고하는 AI 프로그램입니다. 이 장에서는 코드를 한 줄도 쓰지 않습니다. <strong>Hark Pro</strong>라는 자율 에이전트 서비스에 우리말로 요청하면, 에이전트가 법령 출처를 찾아 연결하고 메일 보고와 예약 실행까지 알아서 구성합니다.</p>
+<figure><a href="img/agent-hark-flow.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="Hark Pro로 만드는 법령 개정 알림 Agent의 흐름. 말로 요청하면 에이전트가 국가 법령 출처에서 개정 조문을 모아 매일 9시에 메일로 보고하고, 다듬은 결과를 스킬로 일반화해 GitHub에 올립니다" src="img/agent-hark-flow.svg" loading="lazy" decoding="async"></a><figcaption>Hark Pro로 만드는 법령 개정 알림 Agent의 흐름. 말로 요청하면 에이전트가 국가 법령 출처에서 개정 조문을 모아 매일 9시에 메일로 보고하고, 다듬은 결과를 스킬로 일반화해 GitHub에 올립니다</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>사람이 하는 일</th>
+<th>에이전트가 하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 준비</td>
+<td>Hark Pro 가입, 프로젝트 만들기</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2. Agent 만들기</td>
+<td>원하는 알림을 말로 요청</td>
+<td>근거 법령·하위 행정규칙 찾기, 법령 출처 연결, 메일·예약 구성</td>
+</tr>
+<tr>
+<td>3. 시험과 다듬기</td>
+<td>테스트 메일을 읽고 고칠 점 요청</td>
+<td>보고서 형식을 바꿔 다시 발송</td>
+</tr>
+<tr>
+<td>4. 스킬로 일반화</td>
+<td>일반화와 GitHub 푸시 요청</td>
+<td>다른 인허가 분야에도 쓰는 스킬로 정리해 저장소에 올림</td>
+</tr>
+</tbody>
+</table>
+<p>이 장에서 만든 스킬은 다음 장에서 <strong>Claude</strong>에 설치해 같은 일을 다시 해 봅니다. 「한 번 만든 업무 방법을 스킬로 남겨 다른 AI에서도 재사용한다」는 흐름을 몸으로 익히는 것이 목표입니다.</p>
+<div class="admonition tip">
+<p class="admonition-title">시작하기 전에</p>
+<p><strong>Hark Pro 계정</strong>(무료 가입)과 <strong>GitHub 계정</strong>이 필요합니다. Hark Pro는 Google 계정으로 가입합니다. 보고 메일을 받을 이메일 주소도 정해 둡니다.</p>
+</div>
+<h2 id="따라-하기">따라 하기<a class="anchor" href="#따라-하기" title="Permanent link">#</a></h2>
+<ol class="steps">
+<li>
+<p><strong>Hark Pro에 가입합니다.</strong> 웹 브라우저로 <a href="https://hark.com">hark.com</a>에 접속해 <strong>Google 계정으로 가입</strong>합니다. 무료로 가입할 수 있습니다.</p>
+<figure><a href="img/hark-signin.png" target="_blank" rel="noopener" title="크게 보기"><img src="img/hark-signin.png" alt="Hark Pro 로그인·가입 화면. Continue with Google을 눌러 Google 계정으로 가입합니다" width="400" height="553" style="width:360px;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>Hark Pro 로그인·가입 화면. Continue with Google을 눌러 Google 계정으로 가입합니다</figcaption></figure>
+<p><strong>왜 하나요?</strong> Hark Pro는 목표를 말로 주면 스스로 계획을 세우고 도구를 골라 실행하는 자율 에이전트 서비스입니다. 법령을 찾고, 비교하고, 메일을 보내고, 매일 정해진 시각에 다시 실행하는 일을 서비스 안에서 한 번에 구성할 수 있습니다.</p>
+</li>
+<li>
+<p><strong>프로젝트를 만듭니다.</strong> 화면의 <strong>프로젝트</strong> 탭으로 이동해 새 프로젝트를 만들고 이름을 <code>위험물 인허가 Agent</code>로 정합니다.</p>
+<figure><a href="img/hark-project.png" target="_blank" rel="noopener" title="크게 보기"><img alt="Hark Pro의 프로젝트 탭에서 만든 「위험물 인허가 Agent」 프로젝트. 대화창에 첫 요청과 에이전트의 답이 보입니다" src="img/hark-project.png" loading="lazy" decoding="async"></a><figcaption>Hark Pro의 프로젝트 탭에서 만든 「위험물 인허가 Agent」 프로젝트. 대화창에 첫 요청과 에이전트의 답이 보입니다</figcaption></figure>
+<p><strong>왜 하나요?</strong> 프로젝트는 한 가지 업무에 관한 대화, 파일, 예약 작업을 한데 모아 두는 공간입니다. 업무마다 프로젝트를 나눠 두면 에이전트가 앞선 대화의 맥락(우리 회사의 인허가 종류, 보고 형식)을 이어서 기억합니다.</p>
+</li>
+<li>
+<p><strong>법령을 어디서 가져올지 알아 둡니다.</strong> 에이전트가 참고할 <strong>국가 법령의 원천(SOT, Source of Truth)</strong>은 두 곳입니다.</p>
+<table>
+<thead>
+<tr>
+<th>원천</th>
+<th>내용</th>
+<th>이용 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>국가법령정보센터(law.go.kr)</td>
+<td>법률·시행령·시행규칙과 행정규칙(고시·훈령·예규)의 현행 원문과 개정 이력</td>
+<td>Open API를 쓰려면 이용 신청 후 받은 <strong>OC 값</strong>(사용자 식별 값)이 필요합니다</td>
+</tr>
+<tr>
+<td>공공데이터포털(data.go.kr)</td>
+<td>법령·행정규칙 관련 공공 API</td>
+<td>활용 신청 후 받은 인증키가 필요합니다</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">중요 · 참고: 법령 Open API로 수집하기</p>
+<p>법령 정보는 <strong>국가법령정보센터</strong>와 <strong>공공데이터포털</strong>에서 수집할 수 있고, 두 사이트 모두 <strong>Open API</strong>를 제공합니다.</p>
+<ul>
+<li>Open API를 쓰려면 <strong>API 키(국가법령정보센터는 OC 값) 발급을 신청</strong>해야 하며, 발급까지 보통 <strong>3~4일</strong> 걸립니다. 실습 전에 미리 신청해 두세요.</li>
+<li>키를 받으면 <strong>법령별 조문을 가져오는 API</strong>뿐 아니라 <strong>개정 법령 목록을 제공하는 API</strong>도 쓸 수 있습니다.</li>
+<li>앞으로 <strong>기업 안에 구축할 때</strong>는 이 Open API로 법령 조문과 고시·훈령을 가져오게 하면, 웹 화면을 검색하는 방식보다 정확하고 안정적으로 개정 사항을 추적할 수 있습니다.</li>
+</ul>
+</div>
+<p><strong>왜 하나요?</strong> AI가 기억에 의존해 법령을 말하면 오래된 내용이나 틀린 조문을 지어낼 수 있습니다. 개정 추적은 반드시 <strong>공식 원천에서 직접 가져온 원문</strong>을 기준으로 해야 합니다. 에이전트가 OC 값이나 인증키를 물어보면, 이용 신청을 마친 뒤 받은 값을 알려 줍니다.</p>
+</li>
+<li>
+<p><strong>알림 Agent를 만듭니다.</strong> 프로젝트 대화창에 아래 요청을 차례로 입력합니다. 한 번에 모든 조건을 적지 않고, 대화하듯 하나씩 더해 갑니다.</p>
+<p>먼저 무엇을 받고 싶은지 알려 줍니다.</p>
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>우리 회사가 가진 위험물 인허가 관련 근거 법령과 연관 법률, 그리고 소관 기관의 하위 행정규칙(고시, 훈령, 예규) 등도 같이 받아 보고 싶어. 대신 데일리 개정된 조문들만 수신했으면 해.
+</code></pre></div>
+
+<p>에이전트는 위험물 인허가의 근거 법령(위험물안전관리법 등)과 관련 행정규칙을 찾아 목록으로 보여 주고, 어느 원천에서 개정 여부를 확인할지 제안합니다. 목록에 빠진 법령이 있으면 이름을 알려 더하게 합니다.</p>
+<p>이어서 언제, 어떤 형식으로 받을지 정합니다. <strong>개정이 없는 날에도 「없다」고 보고하게</strong> 하는 것이 중요합니다. 메일이 오지 않은 것이 「개정이 없어서」인지 「에이전트가 멈춰서」인지 구분할 수 있기 때문입니다.</p>
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>메일 아침 9시 개정된 조문, 하위 고시나 훈령이 없으면 없다는 내용으로 보고 받고 싶어.
+</code></pre></div>
+
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>내 메일로 보내 줄 수 있지?
+</code></pre></div>
+
+<p>에이전트가 받을 메일 주소를 물으면 알려 줍니다. 매일 9시 실행 예약과 메일 발송 구성이 끝났다는 답이 나오면 됩니다.</p>
+<p><strong>왜 하나요?</strong> 요구 사항을 처음부터 완벽하게 적기는 어렵습니다. 무엇을(근거 법령과 하위 행정규칙) → 언제·어떻게(매일 9시, 없으면 없다고) → 어디로(내 메일) 순서로 대화하면, 에이전트가 단계마다 확인 질문을 하며 빠진 조건을 채워 줍니다.</p>
+</li>
+<li>
+<p><strong>지금 바로 시험 발송을 요청합니다.</strong> 다음 날 9시까지 기다리지 않고 결과를 확인합니다.</p>
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>지금 한번 테스트로 보내줘.
+</code></pre></div>
+
+<p>입력한 메일의 받은편지함을 열어 보고서를 확인합니다. 아래 항목을 점검합니다.</p>
+<table>
+<thead>
+<tr>
+<th>확인할 것</th>
+<th>보는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>근거 법령과 하위 행정규칙이 모두 들어 있는가</td>
+<td>보고서의 법령 목록</td>
+</tr>
+<tr>
+<td>개정된 조문이 원문 그대로 인용되었는가</td>
+<td>국가법령정보센터의 같은 조문과 비교</td>
+</tr>
+<tr>
+<td>개정이 없는 항목은 「없음」으로 표시되었는가</td>
+<td>항목별 결과</td>
+</tr>
+<tr>
+<td>한눈에 읽기 쉬운가</td>
+<td>제목, 구분, 순서</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>보고서 형식을 다듬습니다.</strong> 첫 보고서는 법률과 고시·훈령이 섞여 있어 읽기 어려운 경우가 많습니다. 인허가 분류별로, 법률과 행정규칙을 나눠 다시 쓰게 합니다.</p>
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>요약 콘텐츠 포멧이 좀 더 개선되면 좋을 거 같은데, 인허가 분류와 관련된 법률인지 하위 소관부서와 관련된 고시, 훈령, 또는 예규인지 구분해서 잘 도식화하고 정리해서 알아보기 쉽도록 다시 작성하고 새로 보내봐. 인허가 분류 제목이 상단에 먼저 기술 되도록 해서.
+</code></pre></div>
+
+<p>새로 온 메일에서 인허가 분류 제목이 맨 위에 있고, 그 아래 「법률」과 「행정규칙(고시·훈령·예규)」이 나뉘어 있으면 됩니다. 마음에 들 때까지 같은 방식으로 고칠 점을 구체적으로 요청합니다.</p>
+<p><strong>왜 하나요?</strong> 보고서는 매일 사람이 읽는 결과물입니다. 「보기 좋게」가 아니라 「무엇을 기준으로 나누고, 무엇을 먼저 보여 줄지」를 구체적으로 말해야 에이전트가 정확히 고칩니다. 여기서 정한 형식은 다음 단계에서 스킬에 그대로 담깁니다.</p>
+</li>
+<li>
+<p><strong>미션: 유해화학물질 인허가 알림 Agent를 만들어 봅니다.</strong> 같은 방법으로 이번에는 「화학물질관리법」 등 <strong>유해화학물질</strong> 인허가의 근거 법령과 하위 행정규칙을 매일 보고받는 Agent를 직접 만들어 봅니다. 위 4~6단계의 요청에서 「위험물」을 「유해화학물질」로 바꿔 시작하면 됩니다.</p>
+<p><strong>왜 하나요?</strong> 같은 요청을 다른 인허가 분야에 그대로 적용해 보면, 무엇이 분야마다 달라지고(근거 법령, 소관 기관) 무엇이 같은지(개정 비교, 보고 형식, 예약) 드러납니다. 이 차이가 다음 단계에서 스킬을 일반화하는 기준이 됩니다.</p>
+</li>
+<li>
+<p><strong>스킬로 만들어 GitHub에 공유합니다.</strong> 지금까지 다듬은 업무 방법을 다른 인허가 분야에도 쓸 수 있는 <strong>스킬(SKILL)</strong>로 일반화하게 합니다.</p>
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>다른 인허가 분야에도 적용할 수 있도록 일반화하여 스킬로 생성해 줘
+</code></pre></div>
+
+<p>스킬이 만들어지면 내 GitHub에 올리게 합니다. 에이전트가 저장소 주소나 접근 권한을 물으면 GitHub 저장소 정보를 입력합니다. 저장소 이름은 예를 들어 <code>skill-permit-law-monitor</code>처럼 정합니다.</p>
+<p><strong>▶ Hark Pro 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>생성된 스킬을 내 Github에 푸쉬해
+</code></pre></div>
+
+<figure><a href="img/hark-skill-repo.png" target="_blank" rel="noopener" title="크게 보기"><img src="img/hark-skill-repo.png" alt="Hark Pro가 GitHub에 푸시한 스킬 저장소의 예(skill-permit-law-monitor). SKILL.md와 README.md, 참고 자료(references/), 스크립트(scripts/)가 올라와 있습니다" style="width:470px;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>Hark Pro가 GitHub에 푸시한 스킬 저장소의 예(skill-permit-law-monitor). SKILL.md와 README.md, 참고 자료(references/), 스크립트(scripts/)가 올라와 있습니다</figcaption></figure>
+<p>푸시가 끝나면 웹 브라우저로 해당 GitHub 저장소를 열어 스킬 파일(<code>SKILL.md</code>와 참고 자료)이 올라왔는지, 내용에 회사 고유 정보나 비밀 값(OC 값, 인증키, 메일 주소)이 들어 있지 않은지 검토합니다.</p>
+<p><strong>왜 하나요?</strong> <strong>스킬</strong>은 「이 업무는 이런 순서로, 이런 원천에서, 이런 형식으로 한다」는 업무 방법을 AI가 읽을 수 있는 문서로 묶은 것입니다. 스킬로 남겨 두면 다른 사람이나 다른 AI(다음 장의 Claude)가 같은 업무를 처음부터 다시 설명하지 않고 바로 쓸 수 있습니다. GitHub에 올리면 버전 관리와 공유가 쉬워집니다. 공개 저장소에 올라가므로 비밀 값이 섞이지 않았는지 꼭 확인합니다.</p>
+</li>
+</ol>
+<h2 id="확인">확인<a class="anchor" href="#확인" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>확인할 것</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hark Pro의 <code>위험물 인허가 Agent</code> 프로젝트</td>
+<td>매일 오전 9시 실행 예약이 있음</td>
+</tr>
+<tr>
+<td>받은편지함</td>
+<td>인허가 분류 제목이 맨 위, 법률과 행정규칙이 나뉜 보고 메일</td>
+</tr>
+<tr>
+<td>(미션) 유해화학물질 알림 Agent</td>
+<td>같은 형식의 보고 메일</td>
+</tr>
+<tr>
+<td>내 GitHub 저장소</td>
+<td>일반화된 스킬 파일, 비밀 값 없음</td>
+</tr>
+</tbody>
+</table>
+<h2 id="정리와-다음-장">정리와 다음 장<a class="anchor" href="#정리와-다음-장" title="Permanent link">#</a></h2>
+<p><strong>이 장에서 한 일</strong></p>
+<table>
+<thead>
+<tr>
+<th>한 일</th>
+<th>어디서</th>
+<th>결과물</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hark Pro 가입과 프로젝트 만들기</td>
+<td>웹 브라우저</td>
+<td><code>위험물 인허가 Agent</code> 프로젝트</td>
+</tr>
+<tr>
+<td>말로 요청해 알림 Agent 만들기</td>
+<td>Hark Pro 대화창</td>
+<td>매일 9시 개정 보고 예약</td>
+</tr>
+<tr>
+<td>시험 발송과 보고서 다듬기</td>
+<td>Hark Pro 대화창, 메일</td>
+<td>분류별로 정리된 보고 메일</td>
+</tr>
+<tr>
+<td>스킬로 일반화해 공유</td>
+<td>Hark Pro 대화창, GitHub</td>
+<td>스킬 저장소</td>
+</tr>
+</tbody>
+</table>
+<p><strong>왜 중요한가요?</strong> 자율 에이전트를 쓰면 코드 없이도 몇 번의 대화로 쓸 만한 업무 자동화를 만들 수 있습니다. 다만 결과가 맞는지는 사람이 원문과 대조해 확인해야 하고, 다듬은 업무 방법은 스킬로 남겨야 다른 곳에서 다시 쓸 수 있습니다.</p>
+<p><strong>다음 장에서 할 일:</strong> 이 장에서 GitHub에 올린 스킬을 <strong>Claude Desktop</strong>에 설치해, 같은 방식으로 「폐기물」 법령 모니터를 만들고 매일 9시 예약 작업으로 등록합니다.</p>
+<h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
+<details class="answer">
+<summary>개정이 없는 날에도 「없다」는 보고를 받게 한 이유는 무엇인가요?</summary>
+<p>메일이 오지 않으면 「개정이 없어서」인지 「에이전트가 멈추거나 오류가 나서」인지 구분할 수 없기 때문입니다. 매일 같은 시각에 결과를 보고받으면, 보고가 오지 않은 날 바로 이상을 알아챌 수 있습니다.</p>
+</details>
+<details class="answer">
+<summary>업무 방법을 스킬로 만들어 GitHub에 올리면 무엇이 좋은가요?</summary>
+<p>다듬은 업무 순서·원천·보고 형식을 문서로 남겨, 다른 인허가 분야나 다른 사람, 다른 AI(예: Claude)가 처음부터 다시 설명하지 않고 바로 재사용할 수 있습니다. GitHub에 두면 고친 이력이 남고 공유도 쉽습니다.</p>
+</details>
+    </article>
+    <nav class="pager"><span></span><a class="next" href="agent-claude.html"><span>다음</span>프론티어 모델(Claude) 스킬로 구현하기</a></nav>
+    <footer class="foot">© uEngine Solutions · <a href="https://www.uengine.org/contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
+  </main>
+  <aside class="toc"><div class="toc-head">이 장에서</div><ul><li><a href="#무엇을-왜">무엇을 · 왜</a></li><li><a href="#따라-하기">따라 하기</a></li><li><a href="#확인">확인</a></li><li><a href="#정리와-다음-장">정리와 다음 장</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></aside>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif" font-size="15" role="img" aria-label="Hark Pro로 만드는 법령 개정 알림 Agent의 흐름: 준비, 말로 요청, 시험과 다듬기, 스킬로 일반화">
+  <defs>
+    <marker id="M" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" fill="#ffffff"/>
+  <rect x="16" y="14" width="928" height="272" rx="14" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.4"/>
+  <text x="36" y="48" font-size="18" font-weight="700" fill="#111827">Hark Pro · 말로 요청해 만드는 법령 개정 알림 Agent</text>
+  <rect x="36" y="72" width="201" height="150" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="136.5" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">① 준비</text>
+  <text x="136.5" y="132" text-anchor="middle" fill="#4b5563">Hark Pro 가입</text>
+  <text x="136.5" y="154" text-anchor="middle" fill="#4b5563">프로젝트 만들기</text>
+  <text x="136.5" y="176" text-anchor="middle" fill="#4b5563">위험물 인허가 Agent</text>
+  <line x1="240" y1="147" x2="262" y2="147" stroke="#6b7280" stroke-width="1.8" marker-end="url(#M)"/>
+  <rect x="265" y="72" width="201" height="150" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="365.5" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">② 말로 요청</text>
+  <text x="365.5" y="132" text-anchor="middle" fill="#4b5563">근거 법령·하위 행정규칙</text>
+  <text x="365.5" y="154" text-anchor="middle" fill="#4b5563">국가 법령 원천(SOT) 연결</text>
+  <text x="365.5" y="176" text-anchor="middle" fill="#4b5563">매일 9시 메일 보고 예약</text>
+  <line x1="469" y1="147" x2="491" y2="147" stroke="#6b7280" stroke-width="1.8" marker-end="url(#M)"/>
+  <rect x="494" y="72" width="201" height="150" rx="12" fill="#ffffff" stroke="#0891b2" stroke-width="1.6"/>
+  <text x="594.5" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">③ 시험과 다듬기</text>
+  <text x="594.5" y="132" text-anchor="middle" fill="#4b5563">지금 테스트 발송</text>
+  <text x="594.5" y="154" text-anchor="middle" fill="#4b5563">원문과 대조</text>
+  <text x="594.5" y="176" text-anchor="middle" fill="#4b5563">분류별 보고 형식</text>
+  <line x1="698" y1="147" x2="720" y2="147" stroke="#6b7280" stroke-width="1.8" marker-end="url(#M)"/>
+  <rect x="723" y="72" width="201" height="150" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <text x="823.5" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">④ 스킬로 일반화</text>
+  <text x="823.5" y="132" text-anchor="middle" fill="#4b5563">다른 인허가 분야에도</text>
+  <text x="823.5" y="154" text-anchor="middle" fill="#4b5563">SKILL 생성</text>
+  <text x="823.5" y="176" text-anchor="middle" fill="#4b5563">내 GitHub에 푸시</text>
+  <text x="36" y="250" fill="#374151">사람은 목표와 고칠 점을 말하고, 에이전트가 법령 찾기·비교·메일·예약을 구성합니다.</text>
+  <text x="36" y="272" fill="#374151">다듬은 결과는 스킬로 남겨 다음 장의 Claude가 이어받습니다.</text>
+</svg>

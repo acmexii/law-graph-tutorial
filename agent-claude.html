@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프론티어 모델(Claude) 스킬로 구현하기 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼</title>
+<meta name="description" content="앞 장에서 Hark Pro가 만든 「법령 모니터」 스킬을 Claude Desktop에 설치해, 범용 프론티어 모델인 Claude로도 자율 에이전트와 같은 법령 개정 추적 기능을 구현합니다. 이번에는 「폐기물」 관련 법령과 하위 훈령을 감시하게 하고, 매일 오전 9시에 실행되는 Claude 스케줄러(예약된 작업)로 등록합니다.">
+<link rel="canonical" href="https://www.uengine.org/docs/graphrag-law-windows/agent-claude.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="프론티어 모델(Claude) 스킬로 구현하기 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼">
+<meta property="og:description" content="앞 장에서 Hark Pro가 만든 「법령 모니터」 스킬을 Claude Desktop에 설치해, 범용 프론티어 모델인 Claude로도 자율 에이전트와 같은 법령 개정 추적 기능을 구현합니다. 이번에는 「폐기물」 관련 법령과 하위 훈령을 감시하게 하고, 매일 오전 9시에 실행되는 Claude 스케줄러(예약된 작업)로 등록합니다.">
+<meta property="og:url" content="https://www.uengine.org/docs/graphrag-law-windows/agent-claude.html">
+<meta property="og:image" content="https://www.uengine.org/docs/graphrag-law-windows/img/article15-graph.webp">
+<link rel="icon" href="https://www.uengine.org/images/favicon.png" type="image/png" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/code.css">
+<script>try{var t=localStorage.getItem('inddocs-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DTYBRCZDQ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0DTYBRCZDQ');</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1869530160891593');if(window.top===window.self)fbq('track','PageView');</script>
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 개정 추적 에이전트 구현 PBL</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="검색 (예: Create instance, env.ps1, MERGE, read-cypher)" autocomplete="off" aria-label="튜토리얼 검색">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links">
+    <a href="https://www.uengine.org/contents/axschool.html">AX School</a>
+    <a href="https://www.uengine.org/index.html">uEngine</a>
+    <button id="theme" type="button" aria-label="낮/밤 테마 바꾸기">◐</button>
+  </nav>
+</header>
+<div class="wrap">
+  <aside id="side" class="side compact"><div class="nav-group">자율 Agent로 구현</div>
+<ul>
+<li><a href="agent-hark.html"><span class="n">01</span>Hark Pro로 심플 구현해 보기</a></li>
+<li><a href="agent-claude.html" class="on" aria-current="page"><span class="n">02</span>프론티어 모델(Claude) 스킬로 구현하기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">GraphRAG + Claude Code로 구현</div>
+<div class="nav-part">시작하기</div>
+<ul>
+<li><a href="index.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
+</ul>
+<div class="nav-part">이론</div>
+<ul>
+<li><a href="understand-graph.html"><span class="n">02</span>Graph 와 GraphRAG 동작 과정</a></li>
+</ul>
+<div class="nav-part">준비</div>
+<ul>
+<li><a href="neo4j-windows.html"><span class="n">03</span>Neo4j Desktop 설치하기</a></li>
+<li><a href="cypher-basics.html"><span class="n">04</span>Cypher 기초</a></li>
+</ul>
+<div class="nav-part">구축</div>
+<ul>
+<li><a href="schema.html"><span class="n">05</span>골든 퀘스천에서 스키마 설계하기</a></li>
+<li><a href="ingest.html"><span class="n">06</span>인제스천 바이브 코딩: PDF → 조·항·호 → Neo4j</a></li>
+<li><a href="disambiguation.html"><span class="n">07</span>엔티티 추출과 중의성 해소</a></li>
+</ul>
+<div class="nav-part">질의</div>
+<ul>
+<li><a href="mcp.html"><span class="n">08</span>Neo4j MCP 서버 연결</a></li>
+<li><a href="questions.html"><span class="n">09</span>골든 퀘스천 5개 묻기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">온톨로지 학습용 도구</div>
+<ul>
+<li><a href="ontology-studio.html"><span class="n">01</span>Ontological Studio</a></li>
+</ul></aside>
+  <main class="doc">
+    <div class="crumb">자율 Agent로 구현<span class="chap"></span></div>
+    <h1>프론티어 모델(Claude) 스킬로 구현하기</h1>
+    <article>
+<blockquote>
+<p>앞 장에서 Hark Pro가 만든 「법령 모니터」 스킬을 Claude Desktop에 설치해, 범용 프론티어 모델인 Claude로도 자율 에이전트와 같은 법령 개정 추적 기능을 구현합니다. 이번에는 「폐기물」 관련 법령과 하위 훈령을 감시하게 하고, 매일 오전 9시에 실행되는 Claude 스케줄러(예약된 작업)로 등록합니다.</p>
+</blockquote>
+<h2 id="무엇을-왜">무엇을 · 왜<a class="anchor" href="#무엇을-왜" title="Permanent link">#</a></h2>
+<p>앞 장에서는 Hark Pro라는 <strong>자율 에이전트 서비스</strong>가 법령 출처 연결, 메일 보고, 예약 실행까지 알아서 구성했습니다. 이번 장에서는 같은 일을 <strong>프론티어 모델(Frontier Model)</strong>로 해 봅니다. 프론티어 모델은 Claude처럼 특정 업무용이 아닌, 가장 앞선 범용 대형 언어 모델을 말합니다.</p>
+<p>범용 모델은 처음에는 「위험물 인허가 법령을 어디서, 어떤 순서로, 어떤 형식으로 확인하는지」 모릅니다. 대신 <strong>스킬</strong>을 설치하면 그 업무 방법을 읽고 그대로 따라 합니다. 앞 장에서 Hark Pro와 몇 번의 대화로 다듬어 GitHub에 올린 스킬이 바로 그 업무 방법입니다. 한 번 정리한 업무 방법을 다른 AI로 옮겨 쓰고, 분야만 바꿔(위험물 → 폐기물) 다시 쓰는 것이 이 장의 핵심입니다.</p>
+<figure><a href="img/agent-claude-flow.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="Claude Desktop으로 만드는 법령 모니터의 흐름. GitHub의 스킬을 설치하고, 스킬 목록을 확인한 뒤, 폐기물 법령 모니터를 만들고 매일 오전 9시 예약 작업으로 등록합니다" src="img/agent-claude-flow.svg" loading="lazy" decoding="async"></a><figcaption>Claude Desktop으로 만드는 법령 모니터의 흐름. GitHub의 스킬을 설치하고, 스킬 목록을 확인한 뒤, 폐기물 법령 모니터를 만들고 매일 오전 9시 예약 작업으로 등록합니다</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>비교</th>
+<th>앞 장: Hark Pro</th>
+<th>이 장: Claude Desktop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>에이전트의 종류</td>
+<td>업무 자동화용 자율 에이전트 서비스</td>
+<td>범용 프론티어 모델(Claude)</td>
+</tr>
+<tr>
+<td>업무 방법을 아는 방법</td>
+<td>대화하며 함께 다듬음</td>
+<td>설치한 스킬을 읽고 따름</td>
+</tr>
+<tr>
+<td>감시 분야</td>
+<td>위험물(미션: 유해화학물질)</td>
+<td>폐기물</td>
+</tr>
+<tr>
+<td>정기 실행</td>
+<td>Hark Pro의 예약</td>
+<td>Claude 스케줄러(예약된 작업)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition tip">
+<p class="admonition-title">시작하기 전에</p>
+<p><strong>Claude Desktop</strong>(Windows용 데스크톱 앱)과 <strong>유료 구독 계정</strong>(Pro 이상)이 필요합니다. 앞 장에서 만든 <strong>스킬 GitHub 저장소 주소</strong>도 준비합니다. 앞 장을 건너뛰었다면 예시 저장소 <code>https://github.com/acmexii/skill-permit-law-monitor</code>로 따라 해도 됩니다.</p>
+</div>
+<h2 id="따라-하기">따라 하기<a class="anchor" href="#따라-하기" title="Permanent link">#</a></h2>
+<ol class="steps">
+<li>
+<p><strong>Claude Desktop을 실행합니다.</strong> 시작 메뉴에서 <strong>Claude</strong>를 열고 구독 계정으로 로그인합니다. 설치되어 있지 않다면 <a href="https://claude.ai/download">claude.ai/download</a>에서 Windows용 설치 파일을 내려받아 설치합니다.</p>
+<p><strong>왜 하나요?</strong> 예약된 작업은 내 PC의 Claude Desktop이 정해진 시각에 대화를 새로 열어 실행합니다. 웹 브라우저의 claude.ai가 아니라 데스크톱 앱을 쓰는 이유입니다.</p>
+</li>
+<li>
+<p><strong>스킬을 설치합니다.</strong> 새 대화를 열고 아래 요청을 입력합니다. 주소의 <code>acmexii/skill-permit-law-monitor</code> 자리에는 <strong>앞 장에서 Hark Pro가 내 GitHub에 푸시한 스킬 저장소</strong>를 넣습니다.</p>
+<p><strong>▶ Claude Desktop 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>https://github.com/acmexii/skill-permit-law-monitor 스킬 설치해.
+</code></pre></div>
+
+<p>Claude가 저장소의 <code>SKILL.md</code>와 참고 자료를 읽고 설치해도 되는지 물으면 허용합니다. 설치가 끝났다는 답이 나오면 됩니다.</p>
+<p><strong>왜 하나요?</strong> 스킬은 「무엇을 어떤 순서로 하는가」를 적은 업무 설명서입니다. 저장소 주소 한 줄로 설치하면, Claude가 앞 장에서 다듬은 법령 원천(국가법령정보센터 등), 개정 비교 방법, 보고 형식을 그대로 이어받습니다.</p>
+</li>
+<li>
+<p><strong>스킬이 설치되었는지 확인합니다.</strong></p>
+<p><strong>▶ Claude Desktop 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>스킬 목록 확인해 줘
+</code></pre></div>
+
+<p>답에 방금 설치한 법령 모니터 스킬(예: <code>permit-law-monitor</code>)과 그 설명이 보이면 됩니다. 보이지 않으면 2단계의 저장소 주소가 맞는지, 저장소가 공개로 되어 있는지 확인하고 다시 설치합니다.</p>
+<p><strong>왜 하나요?</strong> 설치된 스킬은 이름과 설명으로 구분됩니다. 다음 단계에서 「법령 모니터 스킬을 사용해서」라고 말할 때 Claude가 정확히 이 스킬을 고르도록, 이름이 제대로 등록되었는지 먼저 확인합니다.</p>
+</li>
+<li>
+<p><strong>폐기물 법령 모니터를 만듭니다.</strong> 이번에는 분야를 「폐기물」로 바꿔 요청합니다.</p>
+<p><strong>▶ Claude Desktop 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>법령 모니터 스킬을 사용해서  '폐기물' 관련 법령 및 하위 훈령을 주기적으로 모니터링 하도록 해줘.
+</code></pre></div>
+
+<p>Claude는 스킬의 순서에 따라 「폐기물관리법」 등 근거 법령과 소관 기관(환경부)의 하위 행정규칙을 찾아 감시 목록을 만들고, 첫 결과를 보고합니다. 이때 웹 검색, 파일 저장 같은 도구를 써도 되는지 묻는 승인 요청이 나오면, <strong>오른쪽 스레드 창</strong>에서 필요한 권한을 허용합니다.</p>
+<p><strong>왜 하나요?</strong> 스킬은 분야에 매이지 않게 일반화해 두었기 때문에, 분야 이름만 바꾸면 근거 법령과 소관 기관을 새로 찾아 같은 방식으로 감시합니다. 권한을 허용하는 이유는 Claude가 내 PC와 인터넷에서 일하려면 사람의 승인이 먼저 있어야 하기 때문입니다. 처음 한 번 허용해 두면 예약 실행 때 멈추지 않습니다.</p>
+</li>
+<li>
+<p><strong>매일 오전 9시 예약된 작업으로 등록합니다.</strong> 「주기적으로」라고만 말하면 실행 시각이 정해지지 않습니다. 시각을 분명히 정해 예약 작업으로 등록하게 합니다.</p>
+<p><strong>▶ Claude Desktop 대화창에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code>그리고, 해당 법령 보고 업무를 매일 오전 9시에 예약된 작업으로 등록해
+</code></pre></div>
+
+<p>등록이 끝나면 Claude Desktop 왼쪽 메뉴의 <strong>예약됨</strong>을 열어, 매일 오전 9:00에 실행되는 작업이 목록에 있는지 확인합니다.</p>
+<p><strong>왜 하나요?</strong> Claude 스케줄러에 예약된 작업으로 등록하면 내가 대화를 열지 않아도 매일 같은 시각에 같은 지시로 실행됩니다. 결과는 매일 새 대화로 남아 개정 이력처럼 쌓입니다. 예약은 PC가 켜져 있고 Claude Desktop이 실행 중일 때 동작합니다.</p>
+</li>
+</ol>
+<h2 id="확인">확인<a class="anchor" href="#확인" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>확인할 것</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스킬 목록</td>
+<td>법령 모니터 스킬이 이름·설명과 함께 보임</td>
+</tr>
+<tr>
+<td>폐기물 법령 모니터</td>
+<td>근거 법령과 하위 행정규칙 목록, 첫 개정 보고</td>
+</tr>
+<tr>
+<td>Claude 메뉴 &gt; 예약됨</td>
+<td>매일 오전 9:00 실행 작업이 등록됨</td>
+</tr>
+<tr>
+<td>다음 날 오전 9시 이후</td>
+<td>예약 실행으로 생긴 새 보고 대화</td>
+</tr>
+</tbody>
+</table>
+<h2 id="정리와-다음-장">정리와 다음 장<a class="anchor" href="#정리와-다음-장" title="Permanent link">#</a></h2>
+<p><strong>이 장에서 한 일</strong></p>
+<table>
+<thead>
+<tr>
+<th>한 일</th>
+<th>어디서</th>
+<th>결과물</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub의 스킬 설치</td>
+<td>Claude Desktop 대화창</td>
+<td>법령 모니터 스킬</td>
+</tr>
+<tr>
+<td>스킬 목록 확인</td>
+<td>Claude Desktop 대화창</td>
+<td>등록된 스킬 이름</td>
+</tr>
+<tr>
+<td>폐기물 법령 모니터 만들기</td>
+<td>Claude Desktop 대화창, 오른쪽 스레드 창</td>
+<td>폐기물 법령 감시 목록과 첫 보고</td>
+</tr>
+<tr>
+<td>매일 9시 예약 등록</td>
+<td>Claude Desktop 대화창, 예약됨 메뉴</td>
+<td>매일 실행되는 예약 작업</td>
+</tr>
+</tbody>
+</table>
+<p><strong>왜 중요한가요?</strong> 자율 에이전트 서비스에서 다듬은 업무 방법도 스킬로 남겨 두면, 범용 프론티어 모델에 그대로 옮겨 쓸 수 있습니다. 특정 서비스에 묶이지 않고, 분야만 바꿔 같은 업무를 계속 늘려 갈 수 있습니다.</p>
+<p><strong>다음에 할 일:</strong> 「자율 Agent로 구현」 튜토리얼은 여기까지입니다. 두 Agent는 법령 원문을 매번 찾아 읽고 요약합니다. 개정 알림에는 충분하지만, 「이 의무를 어기면 어느 벌칙이 적용되는가」처럼 여러 조문을 이어야 하는 질문에는 근거가 흐려질 수 있습니다. 이어지는 「GraphRAG + Claude Code로 구현」 튜토리얼(<a href="index.html">시작하기</a>)에서는 법령을 조·항·호 단위의 <strong>그래프(GraphRAG)</strong>로 만들어, 근거 조문을 정확히 짚어 답하게 합니다.</p>
+<h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
+<details class="answer">
+<summary>범용 모델인 Claude가 위험물 법령 모니터와 같은 일을 폐기물 분야에서 바로 할 수 있었던 이유는 무엇인가요?</summary>
+<p>앞 장에서 다듬은 업무 방법(법령 원천, 개정 비교 순서, 보고 형식)을 분야에 매이지 않는 스킬로 일반화해 두었고, Claude가 그 스킬을 설치해 읽고 따랐기 때문입니다. 분야 이름만 바꾸면 근거 법령과 소관 기관을 새로 찾아 같은 방식으로 감시합니다.</p>
+</details>
+<details class="answer">
+<summary>「주기적으로 모니터링」 요청 뒤에 「매일 오전 9시 예약된 작업」을 따로 요청한 이유는 무엇인가요?</summary>
+<p>「주기적으로」만으로는 언제 실행할지 정해지지 않습니다. 시각을 분명히 정해 예약된 작업으로 등록해야 내가 대화를 열지 않아도 매일 같은 시각에 실행되고, Claude 메뉴의 「예약됨」에서 등록 여부를 확인할 수 있습니다.</p>
+</details>
+    </article>
+    <nav class="pager"><a class="prev" href="agent-hark.html"><span>이전</span>Hark Pro로 심플 구현해 보기</a><a class="next" href="index.html"><span>다음</span>무엇을 만들고, 무엇이 필요한가</a></nav>
+    <footer class="foot">© uEngine Solutions · <a href="https://www.uengine.org/contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
+  </main>
+  <aside class="toc"><div class="toc-head">이 장에서</div><ul><li><a href="#무엇을-왜">무엇을 · 왜</a></li><li><a href="#따라-하기">따라 하기</a></li><li><a href="#확인">확인</a></li><li><a href="#정리와-다음-장">정리와 다음 장</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></aside>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

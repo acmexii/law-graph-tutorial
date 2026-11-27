@@ -23,7 +23,7 @@
 <body>
 <header class="top">
   <button class="menu-btn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">☰</button>
-  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 GraphRAG 실습 · Neo4j×Claude</span></a>
+  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 개정 추적 에이전트 구현 PBL</span></a>
   <div class="search">
     <input id="q" type="search" placeholder="검색 (예: Create instance, env.ps1, MERGE, read-cypher)" autocomplete="off" aria-label="튜토리얼 검색">
     <div id="results" class="results" hidden></div>
@@ -35,24 +35,41 @@
   </nav>
 </header>
 <div class="wrap">
-  <aside id="side" class="side"><div class="nav-part">시작하기</div><ul>
+  <aside id="side" class="side compact"><div class="nav-group">자율 Agent로 구현</div>
+<ul>
+<li><a href="agent-hark.html"><span class="n">01</span>Hark Pro로 심플 구현해 보기</a></li>
+<li><a href="agent-claude.html"><span class="n">02</span>프론티어 모델(Claude) 스킬로 구현하기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">GraphRAG + Claude Code로 구현</div>
+<div class="nav-part">시작하기</div>
+<ul>
 <li><a href="index.html" class="on" aria-current="page"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
 </ul>
-<div class="nav-part">이론</div><ul>
+<div class="nav-part">이론</div>
+<ul>
 <li><a href="understand-graph.html"><span class="n">02</span>Graph 와 GraphRAG 동작 과정</a></li>
 </ul>
-<div class="nav-part">준비</div><ul>
+<div class="nav-part">준비</div>
+<ul>
 <li><a href="neo4j-windows.html"><span class="n">03</span>Neo4j Desktop 설치하기</a></li>
 <li><a href="cypher-basics.html"><span class="n">04</span>Cypher 기초</a></li>
 </ul>
-<div class="nav-part">구축</div><ul>
+<div class="nav-part">구축</div>
+<ul>
 <li><a href="schema.html"><span class="n">05</span>골든 퀘스천에서 스키마 설계하기</a></li>
 <li><a href="ingest.html"><span class="n">06</span>인제스천 바이브 코딩: PDF → 조·항·호 → Neo4j</a></li>
 <li><a href="disambiguation.html"><span class="n">07</span>엔티티 추출과 중의성 해소</a></li>
 </ul>
-<div class="nav-part">질의</div><ul>
+<div class="nav-part">질의</div>
+<ul>
 <li><a href="mcp.html"><span class="n">08</span>Neo4j MCP 서버 연결</a></li>
 <li><a href="questions.html"><span class="n">09</span>골든 퀘스천 5개 묻기</a></li>
+</ul>
+<hr class="nav-sep">
+<div class="nav-group">온톨로지 학습용 도구</div>
+<ul>
+<li><a href="ontology-studio.html"><span class="n">01</span>Ontological Studio</a></li>
 </ul></aside>
   <main class="doc">
     <div class="crumb">시작하기<span class="chap">1</span></div>
@@ -126,6 +143,7 @@
 </tr>
 </tbody>
 </table>
+<p>이 튜토리얼은 메뉴의 「GraphRAG + Claude Code로 구현」 묶음입니다. 메뉴 위쪽의 「자율 Agent로 구현」 묶음에서는 코드 없이 말로 「법령 개정 알림 Agent」를 만들어 봅니다. 예시는 <a href="agent-hark.html">01. Hark Pro로 심플 구현해 보기</a>와 <a href="agent-claude.html">02. 프론티어 모델(Claude) 스킬로 구현하기</a>입니다. 자율 Agent는 법령 원문을 찾아 요약해 알려 주고, 이 GraphRAG 실습은 법령을 그래프로 만들어 여러 조문을 이어야 하는 질문에도 근거 조문을 정확히 짚어 답하게 합니다.</p>
 <h2 id="필요한-기술-스택">필요한 기술 스택<a class="anchor" href="#필요한-기술-스택" title="Permanent link">#</a></h2>
 <p>이 실습은 아래 구성 요소가 서로 맞물려 동작합니다. 그림으로 보면 <strong>PDF → (파이썬 코드) → Neo4j ← (MCP 서버) ← Claude Code</strong>입니다. 각 요소가 무엇이고 왜 필요한지, 어느 버전을 써야 하는지, 이미 설치되어 있는지 확인하는 방법과 공식 내려받기 주소를 정리했습니다. 실제 설치는 <a href="neo4j-windows.html">3장</a>에서 순서대로 따라 합니다.</p>
 <h3 id="꼭-준비할-것">꼭 준비할 것<a class="anchor" href="#꼭-준비할-것" title="Permanent link">#</a></h3>
@@ -374,7 +392,7 @@
 <p>Windows PowerShell 5.1은 외부 프로그램에 빈 문자열 인자(<code>""</code>)를 넘기지 못하고 빼 버립니다. 그러면 <code>--tools</code> 뒤의 다음 인자가 값으로 잘못 들어갑니다. <code>--tools=</code>는 5.1과 7 모두에서 「빈 값」으로 정확히 전달됩니다.</p>
 </details>
     </article>
-    <nav class="pager"><span></span><a class="next" href="understand-graph.html"><span>다음</span>Graph 와 GraphRAG 동작 과정</a></nav>
+    <nav class="pager"><a class="prev" href="agent-claude.html"><span>이전</span>프론티어 모델(Claude) 스킬로 구현하기</a><a class="next" href="understand-graph.html"><span>다음</span>Graph 와 GraphRAG 동작 과정</a></nav>
     <footer class="foot">© uEngine Solutions · <a href="https://www.uengine.org/contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
   </main>
   <aside class="toc"><div class="toc-head">이 장에서</div><ul><li><a href="#무엇을-만드나요">무엇을 만드나요</a></li><li><a href="#골든-퀘스천">골든 퀘스천</a></li><li><a href="#장-안내">장 안내</a></li><li><a href="#필요한-기술-스택">필요한 기술 스택</a><ul><li><a href="#꼭-준비할-것">꼭 준비할 것</a></li><li><a href="#한눈에-보기">한눈에 보기</a></li><li><a href="#구성-요소별-설명과-내려받기">구성 요소별 설명과 내려받기</a></li><li><a href="#한-번에-확인하기">한 번에 확인하기</a></li><li><a href="#실습-폴더-위치">실습 폴더 위치</a></li><li><a href="#법령-pdf-받기">법령 PDF 받기</a></li></ul></li><li><a href="#정리와-다음-장">정리와 다음 장</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></aside>

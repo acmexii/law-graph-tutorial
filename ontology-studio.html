@@ -152,7 +152,7 @@
 
 <p><strong>이 브리프로 구축 시작</strong>을 누르면, 에이전트가 문서를 파싱해 골든 퀘스천에 맞는 스키마를 만들고 오른쪽에 그래프로 그려 줍니다.</p>
 <figure><a href="img/onto-schema.png" target="_blank" rel="noopener" title="크게 보기"><img src="img/onto-schema.png" alt="골든 퀘스천에 맞춰 생성된 위험물안전관리법 스키마. 법(Law)·장(Chapter)·조(Article)·항(Paragraph)·호(SubItem)와 벌칙 조항(PenaltyProvision)·의무(Obligation)·행위 주체(Actor)가 관계로 이어져 있습니다" width="774" height="800" style="width:560px;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>골든 퀘스천에 맞춰 생성된 위험물안전관리법 스키마. 법(Law)·장(Chapter)·조(Article)·항(Paragraph)·호(SubItem)와 벌칙 조항(PenaltyProvision)·의무(Obligation)·행위 주체(Actor)가 관계로 이어져 있습니다</figcaption></figure>
-<p>스키마 생성이 끝나면 근거 소스의 조문들이 엔티티로 적재(인제스천)되어 그래프가 채워집니다.</p>
+<p>스키마 생성이 끝나면 Human이 검수하고, 프롬프트에서 "발행해"라고 승인하면, 근거 소스의 조문들이 엔티티로 적재(인제스천)되어 그래프가 채워집니다.</p>
 <figure><a href="img/onto-ingestion.png" target="_blank" rel="noopener" title="크게 보기"><img src="img/onto-ingestion.png" alt="인제스천이 끝난 엔티티 그래프. 조문과 의무, 벌칙이 노드로 적재되어 서로 이어져 있습니다" width="732" height="800" style="width:560px;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>인제스천이 끝난 엔티티 그래프. 조문과 의무, 벌칙이 노드로 적재되어 서로 이어져 있습니다</figcaption></figure>
 <p><strong>왜 하나요?</strong> 골든 퀘스천은 「이 온톨로지가 반드시 답해야 할 시험 문제」입니다. 질문에 「신고 기한」과 「제재」가 함께 들어 있으므로, 에이전트는 의무 조항과 벌칙 조항을 잇는 관계를 스키마에 넣게 됩니다. 5장에서 질문으로부터 레이블과 관계를 정했던 것과 같은 원리입니다. 질문을 추가하지 않으면 그 질문에 필요한 관계가 스키마에서 빠질 수 있습니다.</p>
 </li>

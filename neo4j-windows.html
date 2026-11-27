@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neo4j Desktop 설치하기 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼</title>
+<meta name="description" content="실습에 쓸 도구(Git, uv, Claude Code)를 설치하고, Neo4j Desktop을 내려받아 설치합니다. Desktop에서 실습용 인스턴스를 만들어 시작한 뒤, 비밀번호를 .env 파일로 전달하고 Neo4j Browser로 준비가 끝났는지 확인합니다.">
+<link rel="canonical" href="https://www.uengine.org/docs/graphrag-law-windows/neo4j-windows.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Neo4j Desktop 설치하기 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼">
+<meta property="og:description" content="실습에 쓸 도구(Git, uv, Claude Code)를 설치하고, Neo4j Desktop을 내려받아 설치합니다. Desktop에서 실습용 인스턴스를 만들어 시작한 뒤, 비밀번호를 .env 파일로 전달하고 Neo4j Browser로 준비가 끝났는지 확인합니다.">
+<meta property="og:url" content="https://www.uengine.org/docs/graphrag-law-windows/neo4j-windows.html">
+<meta property="og:image" content="https://www.uengine.org/docs/graphrag-law-windows/img/article15-graph.webp">
+<link rel="icon" href="https://www.uengine.org/images/favicon.png" type="image/png" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/code.css">
+<script>try{var t=localStorage.getItem('inddocs-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DTYBRCZDQ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0DTYBRCZDQ');</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1869530160891593');if(window.top===window.self)fbq('track','PageView');</script>
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 GraphRAG 실습 · Neo4j×Claude</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="검색 (예: Create instance, env.ps1, MERGE, read-cypher)" autocomplete="off" aria-label="튜토리얼 검색">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links">
+    <a href="https://www.uengine.org/contents/axschool.html">AX School</a>
+    <a href="https://www.uengine.org/index.html">uEngine</a>
+    <button id="theme" type="button" aria-label="낮/밤 테마 바꾸기">◐</button>
+  </nav>
+</header>
+<div class="wrap">
+  <aside id="side" class="side"><div class="nav-part">시작하기</div><ul>
+<li><a href="index.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
+</ul>
+<div class="nav-part">이론</div><ul>
+<li><a href="understand-graph.html"><span class="n">02</span>Graph 와 GraphRAG 동작 과정</a></li>
+</ul>
+<div class="nav-part">준비</div><ul>
+<li><a href="neo4j-windows.html" class="on" aria-current="page"><span class="n">03</span>Neo4j Desktop 설치하기</a></li>
+<li><a href="cypher-basics.html"><span class="n">04</span>Cypher 기초</a></li>
+</ul>
+<div class="nav-part">구축</div><ul>
+<li><a href="schema.html"><span class="n">05</span>골든 퀘스천에서 스키마 설계하기</a></li>
+<li><a href="ingest.html"><span class="n">06</span>인제스천 바이브 코딩: PDF → 조·항·호 → Neo4j</a></li>
+<li><a href="disambiguation.html"><span class="n">07</span>엔티티 추출과 중의성 해소</a></li>
+</ul>
+<div class="nav-part">질의</div><ul>
+<li><a href="mcp.html"><span class="n">08</span>Neo4j MCP 서버 연결</a></li>
+<li><a href="questions.html"><span class="n">09</span>골든 퀘스천 5개 묻기</a></li>
+</ul></aside>
+  <main class="doc">
+    <div class="crumb">준비<span class="chap">3</span></div>
+    <h1>Neo4j Desktop 설치하기</h1>
+    <article>
+<blockquote>
+<p>실습에 쓸 도구(Git, uv, Claude Code)를 설치하고, Neo4j Desktop을 내려받아 설치합니다. Desktop에서 실습용 인스턴스를 만들어 시작한 뒤, 비밀번호를 .env 파일로 전달하고 Neo4j Browser로 준비가 끝났는지 확인합니다.</p>
+</blockquote>
+<h2 id="무엇을-왜">무엇을 · 왜<a class="anchor" href="#무엇을-왜" title="Permanent link">#</a></h2>
+<p><strong>Neo4j Desktop</strong>은 내 PC에서 Neo4j 데이터베이스를 만들고, 켜고, 끄고, 플러그인을 설치하는 일을 화면에서 할 수 있게 해 주는 프로그램입니다. Neo4j를 실행하는 데 필요한 자바(Java)가 Desktop 안에 들어 있어 <strong>JDK를 따로 설치하지 않아도 됩니다.</strong> 질의는 Desktop에서 여는 <strong>Neo4j Browser</strong>에 붙여 넣어 실행합니다.</p>
+<table>
+<thead>
+<tr>
+<th>할 일</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neo4j 설치</td>
+<td>Neo4j Desktop 설치 파일을 내려받아 실행</td>
+</tr>
+<tr>
+<td>데이터베이스 만들기</td>
+<td>Desktop에서 인스턴스 만들기(이름·버전·비밀번호)</td>
+</tr>
+<tr>
+<td>메모리 상한</td>
+<td>Desktop 기본값(힙 최대 1G, 페이지 캐시 512M) 그대로</td>
+</tr>
+<tr>
+<td>실행과 멈춤</td>
+<td>Desktop의 Start · Stop 버튼</td>
+</tr>
+<tr>
+<td>질의 도구</td>
+<td>Neo4j Browser(<code>http://localhost:7474</code>)</td>
+</tr>
+<tr>
+<td>비밀번호 전달</td>
+<td><code>.env</code> 파일과 <code>env.ps1</code>(6장의 파이썬 코드, 8장의 MCP 서버가 사용)</td>
+</tr>
+</tbody>
+</table>
+<p>확장 플러그인 APOC는 처음 필요해지는 <a href="mcp.html">8장</a>에서 설치합니다.</p>
+<h2 id="따라-하기">따라 하기<a class="anchor" href="#따라-하기" title="Permanent link">#</a></h2>
+<p>PowerShell 명령은 Windows에 기본으로 들어 있는 <strong>Windows PowerShell 5.1</strong>(시작 메뉴 「Windows PowerShell」)과 <strong>PowerShell 7</strong>(<code>pwsh</code>) 어느 쪽에서든 그대로 동작합니다. 관리자 권한으로 열 필요는 없습니다. 이 교재에서는 명령을 입력하는 PowerShell 창을 「<strong>작업 창</strong>」이라고 부릅니다.</p>
+<ol class="steps">
+<li>
+<p><strong>도구를 설치합니다.</strong> 이미 설치된 것은 건너뜁니다. <code>winget</code>은 Windows 10/11에 기본으로 들어 있는 패키지 관리자입니다.</p>
+<p><strong>왜 하나요?</strong> 6장 이후의 파이썬 코드(uv), 단계별 커밋(Git), 스키마 설계와 코드 작성(Claude Code)을 모두 이 도구로 합니다. Claude Code는 명령을 실행할 때 Git for Windows에 들어 있는 Git Bash를 쓰므로 Git을 먼저 설치합니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">Git</span><span class="p">.</span><span class="n">Git</span> <span class="n">-e</span>                   <span class="c"># Git for Windows (Claude Code보다 먼저)</span>
+<span class="n">winget</span> <span class="n">install</span> <span class="p">-</span><span class="n">-id</span> <span class="n">astral-sh</span><span class="p">.</span><span class="n">uv</span> <span class="n">-e</span>              <span class="c"># uv (Python 3.12는 uv가 나중에 받습니다)</span>
+</code></pre></div>
+
+<p><code>winget</code>이 처음 실행될 때 원본 약관 동의(<code>Y</code>)를 물을 수 있습니다. 설치가 끝나면 <strong>PowerShell 창을 닫고 새로 엽니다.</strong> 새 창이어야 바뀐 <code>Path</code>가 적용됩니다. 그다음 Claude Code를 설치합니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">irm </span><span class="n">https</span><span class="p">://</span><span class="n">claude</span><span class="p">.</span><span class="n">ai</span><span class="p">/</span><span class="n">install</span><span class="p">.</span><span class="n">ps1</span> <span class="p">|</span> <span class="nb">iex</span>
+</code></pre></div>
+
+<p>설치가 끝나면 다시 <strong>창을 닫고 새로 연 뒤</strong> 버전을 모두 확인합니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nv">$PSVersionTable</span><span class="p">.</span><span class="n">PSVersion</span>
+<span class="n">git</span> <span class="p">-</span><span class="n">-version</span>
+<span class="n">uv</span> <span class="p">-</span><span class="n">-version</span>
+<span class="n">claude</span> <span class="p">-</span><span class="n">-version</span>
+</code></pre></div>
+
+<p><code>claude</code>를 찾을 수 없다고 나오면 설치 스크립트가 알려 준 폴더(보통 <code>%USERPROFILE%\.local\bin</code>)가 <code>Path</code>에 들어갔는지 확인하고 창을 새로 엽니다. Claude 계정 로그인은 5장에서 <code>claude</code>를 처음 실행할 때 브라우저로 합니다. <strong>Claude Pro 이상 유료 플랜</strong> 계정이어야 합니다. PowerShell 7을 쓰고 싶다면 <code>winget install --id Microsoft.PowerShell -e</code>로 따로 설치할 수 있지만 필수는 아닙니다.</p>
+</li>
+<li>
+<p><strong>PowerShell 스크립트 실행을 허용합니다.</strong> 이 교재는 이 장에서 만드는 <code>env.ps1</code>이라는 작은 스크립트로 비밀번호와 한글 설정을 창마다 불러옵니다. Windows의 기본 실행 정책(<code>Restricted</code>)은 모든 스크립트를 막으므로, 현재 사용자에 한해 로컬 스크립트를 허용합니다.</p>
+<p><strong>왜 하나요?</strong> Windows는 기본으로 모든 <code>.ps1</code> 스크립트를 막습니다. 비밀번호를 코드에 쓰지 않고 환경변수로 넘기고 한글 설정을 한 번에 적용하려면 <code>env.ps1</code>을 실행할 수 있어야 하므로, 내 계정에서 내가 만든 스크립트만 허용합니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-ExecutionPolicy</span> <span class="n">-Scope</span> <span class="n">CurrentUser</span> <span class="n">-ExecutionPolicy</span> <span class="n">RemoteSigned</span>
+<span class="nb">Get-ExecutionPolicy</span> <span class="n">-List</span>
+</code></pre></div>
+
+<p><code>CurrentUser</code>가 <code>RemoteSigned</code>(또는 이미 <code>Unrestricted</code>)이면 됩니다. 인터넷에서 받은 서명 없는 스크립트는 여전히 막힙니다. 정책이 <code>Restricted</code>인 채로 <code>. .\env.ps1</code>을 실행하면 <code>running scripts is disabled on this system</code> 오류가 납니다. 회사 PC처럼 정책을 바꿀 수 없다면 창을 열 때마다 <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code>를 먼저 실행하세요. 그 창에서만 적용되고 창을 닫으면 사라집니다.</p>
+</li>
+<li>
+<p><strong>실습 폴더를 git 저장소로 만듭니다.</strong> 이 폴더(<code>C:\lab\law-graph</code>)에서 5장부터 Claude Code를 열고 단계마다 커밋합니다. <code>.gitignore</code>에는 비밀번호가 담긴 <code>.env</code>, 8장의 <code>.mcp.json</code>, 파이썬 가상환경, Claude Code 개인 설정을 넣습니다.</p>
+<p><strong>왜 하나요?</strong> 5장부터 Claude Code가 파일을 만들고 고칩니다. 단계마다 커밋해 두면 AI가 잘못 고쳤을 때 바로 되돌릴 수 있고, <code>.gitignore</code>로 비밀번호 파일이 실수로 공유되는 것을 처음부터 막습니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<span class="n">git</span> <span class="n">init</span>
+<span class="nb">Set-Content</span> <span class="n">-Encoding</span> <span class="n">ascii</span> <span class="p">.</span><span class="n">gitignore</span> <span class="s2">".env</span><span class="se">`n</span><span class="s2">.mcp.json</span><span class="se">`n</span><span class="s2">.venv/</span><span class="se">`n</span><span class="s2">__pycache__/</span><span class="se">`n</span><span class="s2">data/</span><span class="se">`n</span><span class="s2">.claude/settings.local.json"</span>
+<span class="nb">Get-Content</span> <span class="p">.</span><span class="n">gitignore</span>
+<span class="n">git</span> <span class="n">add</span> <span class="p">.</span><span class="n">gitignore</span><span class="p">;</span> <span class="n">git</span> <span class="n">commit</span> <span class="n">-qm</span> <span class="s2">"실습 폴더 시작"</span>
+</code></pre></div>
+
+<p><code>git add</code>에서 <code>warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it</code>가 나올 수 있습니다. Git for Windows가 기본 설정(<code>core.autocrlf=true</code>)으로 줄바꿈을 Windows 방식으로 맞춰 준다는 안내이며 오류가 아닙니다. 같은 블록을 두 번 실행하면 <code>Reinitialized existing Git repository</code>와 <code>nothing to commit, working tree clean</code>이 나오는데, 이미 커밋해 두었다는 뜻이니 그대로 넘어갑니다.</p>
+<p>PowerShell 문자열 안의 <code>`n</code>은 줄바꿈입니다. 내용이 영문뿐인 설정 파일은 <code>-Encoding ascii</code>로 저장하면 Windows PowerShell 5.1과 7에서 똑같은 파일이 만들어집니다(5.1의 <code>-Encoding utf8</code>은 파일 맨 앞에 BOM이라는 보이지 않는 3바이트를 붙입니다). 6장에서 <code>uv init --bare</code>는 <code>.gitignore</code>를 만들지 않으므로 이 단계의 <code>.gitignore</code>가 <code>.env</code>를 지키는 장치입니다. <code>data/</code>는 6장에서 PDF로 다시 만들 수 있는 중간 파일 폴더라 미리 넣었습니다. Neo4j의 DB 파일은 Neo4j Desktop이 따로 관리하므로 실습 폴더에 들어오지 않습니다.</p>
+</li>
+<li>
+<p><strong>Neo4j Desktop을 내려받아 설치합니다.</strong> <a href="https://neo4j.com/download/">neo4j.com/download</a>에서 <strong>Neo4j Desktop</strong>의 Windows용 설치 파일을 내려받습니다. 이름·이메일 같은 간단한 양식을 채우면 내려받기가 시작됩니다. 파일은 <code>neo4j-desktop-&lt;버전&gt;-x64.exe</code>(약 620MB)입니다.</p>
+<p><strong>왜 하나요?</strong> Desktop 하나로 Neo4j 설치, 인스턴스 만들기, 플러그인 설치, 시작·중지를 모두 화면에서 할 수 있습니다. Neo4j를 실행하는 자바도 함께 들어 있어 따로 준비할 것이 없습니다.</p>
+<p>내려받은 <code>.exe</code>를 실행해 설치합니다. 「현재 사용자만」 설치를 고르면 관리자 권한이 필요 없습니다. 설치가 끝나면 Neo4j Desktop이 열립니다. 처음 실행할 때 나오는 라이선스 동의 화면을 읽고 동의하면 첫 화면이 나옵니다. Desktop에서 실행하는 Neo4j는 내 PC에서 개발·학습용으로 무료로 쓸 수 있습니다.</p>
+</li>
+<li>
+<p><strong>실습용 인스턴스를 만듭니다.</strong> Neo4j Desktop에서 아래 순서대로 누르고 채웁니다.</p>
+<p><strong>왜 하나요?</strong> 인스턴스는 Desktop이 관리하는 Neo4j 데이터베이스 서버 하나입니다. 실습 전용 인스턴스를 따로 만들어 두면 다른 프로젝트의 데이터와 섞이지 않고, 문제가 생기면 이 인스턴스만 지우고 다시 만들 수 있습니다.</p>
+<figure><a href="img/desktop-create-instance.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="Neo4j Desktop에서 인스턴스를 만드는 순서. Instances 화면에서 Create instance를 누르고, Instance details 창의 네 칸을 채워 Create Instance를 누른 뒤, 목록에 생긴 law-graph의 Start를 눌러 Running을 확인합니다" src="img/desktop-create-instance.svg" loading="lazy" decoding="async"></a><figcaption>Neo4j Desktop에서 인스턴스를 만드는 순서. Instances 화면에서 Create instance를 누르고, Instance details 창의 네 칸을 채워 Create Instance를 누른 뒤, 목록에 생긴 law-graph의 Start를 눌러 Running을 확인합니다</figcaption></figure>
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>어디서</th>
+<th>할 일</th>
+<th>이렇게 되면 성공</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>왼쪽 메뉴 <strong>Instances</strong></td>
+<td>오른쪽 위 <strong>Create instance</strong> 누르기</td>
+<td><strong>Instance details</strong> 창이 열림</td>
+</tr>
+<tr>
+<td>②</td>
+<td><strong>Instance details</strong> 창</td>
+<td>아래 표대로 네 칸 채우기</td>
+<td>—</td>
+</tr>
+<tr>
+<td>③</td>
+<td>같은 창 아래</td>
+<td><strong>Create Instance</strong> 누르기</td>
+<td>목록에 <code>law-graph</code>가 <strong>Local instance</strong>로 나타남</td>
+</tr>
+<tr>
+<td>④</td>
+<td>목록의 <code>law-graph</code></td>
+<td><strong>Start</strong> 누르기</td>
+<td>상태가 <strong>Running</strong>(실행 중)으로 바뀜</td>
+</tr>
+</tbody>
+</table>
+<p><strong>②에서 채울 값</strong></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>입력할 값</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instance name</td>
+<td><code>law-graph</code></td>
+<td>화면에 보이는 이름입니다</td>
+</tr>
+<tr>
+<td>Neo4j version</td>
+<td>목록 맨 위의 최신 버전(예: <code>2026.10.2</code>)</td>
+<td>처음이면 Desktop이 그 버전을 내려받습니다</td>
+</tr>
+<tr>
+<td>Database user</td>
+<td><code>neo4j</code>(그대로 둡니다)</td>
+<td>데이터베이스에 접속할 사용자 이름입니다</td>
+</tr>
+<tr>
+<td>Password</td>
+<td>영문과 숫자로 <strong>8자 이상</strong></td>
+<td>이 비밀번호를 6단계에서 한 번 더 입력합니다</td>
+</tr>
+</tbody>
+</table>
+<p><strong>주의할 점</strong></p>
+<table>
+<thead>
+<tr>
+<th>주의</th>
+<th>이유와 대처</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>비밀번호에는 <strong>영문과 숫자만</strong></td>
+<td>6장의 파이썬 코드와 8장의 MCP 서버가 환경변수로 이 값을 받는데, 특수문자는 셸에 따라 다르게 해석될 수 있습니다</td>
+</tr>
+<tr>
+<td>비밀번호 <strong>확인 입력칸이 없음</strong></td>
+<td>오타가 나도 알려 주지 않습니다. 천천히 입력하고 따로 적어 둡니다</td>
+</tr>
+<tr>
+<td>인스턴스는 <strong>한 번에 하나만</strong> 실행</td>
+<td>다른 인스턴스가 Running이면 먼저 그것을 <strong>Stop</strong> 한 뒤 <code>law-graph</code>를 Start 합니다</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>비밀번호를 .env 파일로 전달합니다.</strong> 5단계에서 정한 비밀번호를 한 번 더 입력합니다. <code>Read-Host -AsSecureString</code>은 입력한 글자를 <code>*</code>로 가립니다. 두 번째 줄은 가린 값을 일반 문자열로 바꿔 환경변수에 넣습니다(Windows PowerShell 5.1과 7 모두 동작).</p>
+<p><strong>왜 하나요?</strong> 같은 비밀번호를 6장의 파이썬 코드와 8장의 MCP 서버가 함께 씁니다. 화면과 명령 기록에 남기지 않고 <code>.env</code> 한 곳에만 두면, 코드와 설정 파일을 공유해도 비밀번호는 새지 않습니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<span class="nv">$s</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="n">-AsSecureString</span> <span class="s1">'Neo4j 비밀번호(5단계에서 정한 것)'</span>
+<span class="nv">$env:NEO4J_PASSWORD</span> <span class="p">=</span> <span class="no">[Net.NetworkCredential]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="nv">$s</span><span class="p">).</span><span class="n">Password</span>
+<span class="nb">Set-Content</span> <span class="n">-Encoding</span> <span class="n">ascii</span> <span class="p">.</span><span class="n">env</span> <span class="s2">"NEO4J_PASSWORD=$env:NEO4J_PASSWORD"</span>
+<span class="nv">$env:NEO4J_PASSWORD</span><span class="p">.</span><span class="n">Length</span>
+</code></pre></div>
+
+<p>마지막 줄이 비밀번호 글자 수를 출력하면 됩니다. 명령 기록(<code>Get-History</code>, PSReadLine 기록)에는 변수 이름만 남고 값은 남지 않습니다.</p>
+</li>
+<li>
+<p><strong>창마다 쓸 설정 스크립트 env.ps1을 만듭니다.</strong> <code>.env</code>의 비밀번호를 환경변수로 읽고, 한글이 깨지지 않도록 콘솔·파이프·파이썬의 출력 인코딩을 UTF-8로 맞춥니다.</p>
+<p><strong>왜 하나요?</strong> 새 PowerShell 창은 환경변수도 인코딩 설정도 모두 기본값으로 시작합니다. 창을 열 때마다 여러 줄을 손으로 치면 하나쯤 빠뜨리기 쉽고, 그러면 「어제는 됐는데 오늘은 비밀번호 오류」나 「한글이 깨진다」가 생깁니다. 한 파일로 만들어 두면 한 줄로 같은 상태를 만들 수 있습니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<span class="nb">Set-Content</span> <span class="n">-Encoding</span> <span class="n">ascii</span> <span class="n">env</span><span class="p">.</span><span class="n">ps1</span> <span class="sh">@'</span>
+<span class="sh"># Load .env (KEY=VALUE) into this PowerShell session</span>
+<span class="sh">Get-Content "$PSScriptRoot\.env" | ForEach-Object {</span>
+<span class="sh">  if ($_ -match '^\s*([^#=]+?)\s*=(.*)$') { Set-Item -Path "env:$($Matches[1])" -Value $Matches[2] }</span>
+<span class="sh">}</span>
+<span class="sh"># UTF-8 for console, pipes and Python</span>
+<span class="sh">chcp.com 65001 &gt; $null</span>
+<span class="sh">[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)</span>
+<span class="sh">$OutputEncoding = [Text.UTF8Encoding]::new($false)</span>
+<span class="sh">$env:PYTHONUTF8 = '1'</span>
+<span class="sh">'@</span>
+<span class="p">.</span> <span class="p">.\</span><span class="n">env</span><span class="p">.</span><span class="n">ps1</span>
+<span class="nv">$env:NEO4J_PASSWORD</span><span class="p">.</span><span class="n">Length</span>
+<span class="n">git</span> <span class="n">add</span> <span class="n">env</span><span class="p">.</span><span class="n">ps1</span><span class="p">;</span> <span class="n">git</span> <span class="n">commit</span> <span class="n">-qm</span> <span class="s2">"env.ps1: .env 와 UTF-8 설정"</span>
+</code></pre></div>
+
+<p><code>.Length</code>가 0이 아닌 숫자를 출력하면 됩니다. 이제부터 <strong>새 PowerShell 창을 열 때마다</strong> 이 두 줄로 시작합니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<span class="p">.</span> <span class="p">.\</span><span class="n">env</span><span class="p">.</span><span class="n">ps1</span>
+</code></pre></div>
+
+<p>맨 앞의 <code>.</code>과 공백은 「이 창 안에서 실행하라」(점 소싱)는 뜻입니다. 빼면 스크립트가 따로 실행되어 설정이 남지 않습니다. <code>env.ps1</code>에는 비밀번호가 없으므로 커밋해도 됩니다. 스크립트를 영문으로만 쓰고 <code>ascii</code>로 저장한 것은, Windows PowerShell 5.1이 BOM 없는 UTF-8 스크립트의 한글을 잘못 읽기 때문입니다.</p>
+<table>
+<thead>
+<tr>
+<th>설정</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>chcp.com 65001</code>, <code>[Console]::OutputEncoding</code></td>
+<td>콘솔이 한글을 UTF-8로 주고받게 합니다(한국어 Windows의 기본은 CP949)</td>
+</tr>
+<tr>
+<td><code>$OutputEncoding</code></td>
+<td>PowerShell이 다른 프로그램(<code>claude</code> 등)에 파이프로 넘기는 글자를 UTF-8로 맞춥니다. 5.1의 기본값은 ASCII라 한글이 <code>?</code>가 됩니다</td>
+</tr>
+<tr>
+<td><code>PYTHONUTF8=1</code></td>
+<td>파이썬이 파일과 출력을 UTF-8로 다루게 합니다</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p><strong>Neo4j Browser로 접속합니다.</strong> <code>law-graph</code>가 Running 상태인지 확인한 뒤 웹 브라우저로 <code>http://localhost:7474</code>를 엽니다(Desktop에서 <code>law-graph</code>의 <strong>Connect</strong>를 눌러 여는 <strong>Query</strong> 도구도 같은 데이터베이스에 접속하며, 질의를 붙여 넣고 실행하는 방법은 같습니다). 「Connect to instance」 창에 연결 주소 <code>neo4j://localhost:7687</code>이 채워져 있습니다. Database user에 <code>neo4j</code>, Password에 5단계의 비밀번호를 입력하고 Connect를 누릅니다.</p>
+<p><strong>왜 하나요?</strong> 4장부터 모든 Cypher 질의를 Neo4j Browser에 붙여 넣어 실행합니다. 6장의 파이썬 코드와 8장의 MCP 서버도 같은 주소(<code>localhost:7687</code>)로 접속하므로, 여기서 접속되면 이후 단계의 연결 준비도 끝난 것입니다.</p>
+<figure><a href="img/gl-01-browser-login.webp" target="_blank" rel="noopener" title="크게 보기"><img alt="Neo4j Browser 첫 화면 「Connect to instance」 — 연결 주소 neo4j://localhost:7687, 사용자 neo4j" src="img/gl-01-browser-login.webp" loading="lazy" decoding="async"></a><figcaption>Neo4j Browser 첫 화면 「Connect to instance」 — 연결 주소 neo4j://localhost:7687, 사용자 neo4j</figcaption></figure>
+<p>위쪽 입력칸에 질의를 입력하고 Run(또는 Ctrl+Enter)을 누르면 결과가 아래에 쌓입니다. 한글은 Browser에서 그대로 입력하고 볼 수 있습니다.</p>
+</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">비밀번호가 보이는 곳</p>
+<p>화면과 명령 기록에는 비밀번호가 남지 않지만, <code>C:\lab\law-graph\.env</code> 파일에는 값이 들어 있습니다. 여러 사람이 쓰는 PC라면 실습용으로만 쓰는 비밀번호를 정하세요.</p>
+</div>
+<h2 id="확인">확인<a class="anchor" href="#확인" title="Permanent link">#</a></h2>
+<p>두 가지를 확인합니다. 모두 확인되면 다음 장으로 넘어갑니다.</p>
+<h3 id="1-버전">1. 버전<a class="anchor" href="#1-버전" title="Permanent link">#</a></h3>
+<p>Neo4j Browser에 붙여 넣고 실행합니다.</p>
+<p><strong>▶ Neo4j Browser(<code>http://localhost:7474</code>)에 붙여 넣기</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="k">CALL</span><span class="w"> </span><span class="n">dbms</span><span class="p">.</span><span class="n">components</span><span class="p">()</span><span class="w"> </span><span class="k">YIELD</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">versions</span><span class="p">,</span><span class="w"> </span><span class="n">edition</span><span class="w"> </span><span class="k">RETURN</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">versions</span><span class="p">,</span><span class="w"> </span><span class="n">edition</span><span class="p">;</span>
+</code></pre></div>
+
+<p><strong>출력 예시</strong></p>
+<div class="hl"><pre><span></span><code>name            versions        edition
+"Neo4j Kernel"  ["2026.10.2"]   "enterprise"
+"Cypher"        ["5", "25"]     ""
+</code></pre></div>
+
+<p><code>Neo4j Kernel</code> 행에 인스턴스의 Neo4j 버전과 판(Desktop은 <code>enterprise</code>)이 나오면 접속된 것입니다. <code>Cypher</code> 행은 이 버전이 쓸 수 있는 Cypher 언어 판입니다. 버전 번호는 인스턴스를 만들 때 고른 것에 따라 다릅니다.</p>
+<figure><a href="img/gl-01-browser-connected.webp" target="_blank" rel="noopener" title="크게 보기"><img alt="접속한 뒤 dbms.components() 결과" src="img/gl-01-browser-connected.webp" loading="lazy" decoding="async"></a><figcaption>접속한 뒤 dbms.components() 결과</figcaption></figure>
+<h3 id="2-작업-창에서-포트-확인">2. 작업 창에서 포트 확인<a class="anchor" href="#2-작업-창에서-포트-확인" title="Permanent link">#</a></h3>
+<p>6장의 파이썬 코드와 8장의 MCP 서버는 작업 창 쪽에서 Neo4j에 접속합니다. 작업 창에서도 Neo4j가 응답하는지 확인합니다. <code>curl.exe</code>는 Windows 10 1803부터 기본으로 들어 있습니다. Windows PowerShell 5.1에서 <code>curl</code>이라고만 쓰면 <code>Invoke-WebRequest</code>의 별칭이 실행되므로 반드시 <code>.exe</code>까지 씁니다.</p>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="n">curl</span><span class="p">.</span><span class="n">exe</span> <span class="n">-s</span> <span class="n">http</span><span class="p">://</span><span class="n">localhost</span><span class="p">:</span><span class="n">7474</span>
+</code></pre></div>
+
+<p><strong>출력 예시</strong></p>
+<div class="hl"><pre><span></span><code>{"query_api":"http://localhost:7474/db/{databaseName}/query/v{queryApiMajorVersion}","bolt_routing":"neo4j://localhost:7687","query":"http://localhost:7474/db/{databaseName}/query/v2","dbms/cluster":"http://localhost:7474/dbms/cluster","db/cluster":"http://localhost:7474/db/{databaseName}/cluster","transaction":"http://localhost:7474/db/{databaseName}/tx","bolt_direct":"bolt://localhost:7687","neo4j_version":"2026.10.2","neo4j_edition":"enterprise","auth_config":{"oidc_providers":[]},"query_api_versions":["2.1"]}
+</code></pre></div>
+
+<p>버전에 따라 항목의 수와 순서는 다를 수 있습니다. <code>bolt_direct</code>가 <code>bolt://localhost:7687</code>이면 이후 장에서 쓸 주소가 맞습니다.</p>
+<h2 id="멈추기-다시-켜기-지우기">멈추기 · 다시 켜기 · 지우기<a class="anchor" href="#멈추기-다시-켜기-지우기" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>하려는 일</th>
+<th>방법</th>
+<th>데이터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>멈추기</td>
+<td>Desktop에서 <code>law-graph</code>의 <strong>Stop</strong></td>
+<td>그대로 남음</td>
+</tr>
+<tr>
+<td>다시 켜기</td>
+<td>Desktop에서 <code>law-graph</code>의 <strong>Start</strong>. 작업 창은 새로 열 때마다 <code>Set-Location C:\lab\law-graph; . .\env.ps1</code></td>
+<td>멈추기 전 그대로</td>
+</tr>
+<tr>
+<td>그래프만 비우기</td>
+<td>Neo4j Browser에서 <code>MATCH (n) DETACH DELETE n</code></td>
+<td>노드·관계만 사라지고 비밀번호·플러그인은 남음</td>
+</tr>
+<tr>
+<td>완전히 처음부터</td>
+<td>Desktop에서 <code>law-graph</code>를 Stop 한 뒤 인스턴스 메뉴에서 삭제하고 5단계부터 다시</td>
+<td>모두 사라짐</td>
+</tr>
+</tbody>
+</table>
+<p>Desktop 창을 닫아도 실행 중인 인스턴스가 계속 도는지는 Desktop 설정에 따라 다릅니다. 실습하는 동안에는 Desktop을 열어 둡니다.</p>
+<div class="admonition warning">
+<p class="admonition-title">막히면</p>
+<p><strong>Start를 눌렀는데 <code>port 7687 (bolt) is already in use by another process</code>처럼 포트(7474·7687)를 이미 쓰고 있다고 나옵니다</strong></p>
+<ul>
+<li>원인: 다른 인스턴스나, Desktop 밖에서 따로 실행한 Neo4j(ZIP 판, 서비스, 다른 프로그램)가 같은 포트를 쓰고 있습니다.</li>
+<li>조치 1: Desktop에서 다른 인스턴스를 모두 Stop 하고 다시 Start 합니다.</li>
+<li>조치 2: 그래도 같으면 작업 창에서 그 포트를 쓰는 프로그램을 찾습니다.</li>
+</ul>
+<p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
+<div class="copy hl"><pre><span></span><code><span class="nb">Get-NetTCPConnection</span> <span class="n">-LocalPort</span> <span class="n">7474</span><span class="p">,</span><span class="n">7687</span> <span class="n">-State</span> <span class="n">Listen</span> <span class="n">-ErrorAction</span> <span class="n">SilentlyContinue</span> <span class="p">|</span>
+  <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$p</span> <span class="p">=</span> <span class="nb">Get-Process</span> <span class="n">-Id</span> <span class="nv">$_</span><span class="p">.</span><span class="n">OwningProcess</span><span class="p">;</span> <span class="no">[pscustomobject]</span><span class="p">@{</span> <span class="n">Port</span> <span class="p">=</span> <span class="nv">$_</span><span class="p">.</span><span class="n">LocalPort</span><span class="p">;</span> <span class="n">Id</span> <span class="p">=</span> <span class="nv">$p</span><span class="p">.</span><span class="n">Id</span><span class="p">;</span> <span class="n">Path</span> <span class="p">=</span> <span class="nv">$p</span><span class="p">.</span><span class="n">Path</span> <span class="p">}</span> <span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>Path</code>가 <code>java.exe</code>이면 다른 Neo4j입니다. 내가 띄운 것이면 그 창에서 Ctrl+C로 끄거나 해당 프로그램에서 멈춘 뒤 다시 Start 합니다. 누군가 쓰고 있는 DB라면 끄지 말고, 실습이 끝날 때까지 그 DB를 잠시 멈춰도 되는지 먼저 확인합니다.</li>
+</ul>
+<p><strong>Neo4j Browser에서 비밀번호가 틀렸다고 나옵니다(<code>The client is unauthorized due to authentication failure.</code>)</strong></p>
+<ul>
+<li>원인: 5단계에서 정한 비밀번호와 다르게 입력했습니다. 사용자 이름은 <code>neo4j</code>입니다.</li>
+<li>조치: 비밀번호가 기억나지 않으면 <code>law-graph</code>를 Stop 한 뒤 삭제하고 5단계부터 새로 만듭니다(아직 데이터가 없으므로 잃을 것이 없습니다). 6단계의 <code>.env</code>도 새 비밀번호로 다시 만듭니다.</li>
+</ul>
+<p><strong><code>. .\env.ps1</code>에서 「이 시스템에서 스크립트를 실행할 수 없으므로…」가 나옵니다</strong></p>
+<ul>
+<li>원인: 2단계의 실행 정책 설정을 하지 않았습니다.</li>
+<li>조치: 2단계를 실행합니다. 정책을 바꿀 수 없는 PC라면 창을 열 때마다 <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code>를 먼저 실행합니다.</li>
+</ul>
+<p><strong>내려받기 페이지에서 Desktop 파일이 받아지지 않습니다</strong></p>
+<ul>
+<li>원인: 양식을 다 채우지 않았거나 브라우저가 큰 파일 내려받기를 막았습니다.</li>
+<li>조치: 양식의 필수 칸을 채우고 다시 누릅니다. 브라우저의 내려받기 목록에서 「유지」를 누르면 받아집니다.</li>
+</ul>
+</div>
+<h2 id="정리와-다음-장">정리와 다음 장<a class="anchor" href="#정리와-다음-장" title="Permanent link">#</a></h2>
+<p><strong>이 장에서 한 일</strong></p>
+<table>
+<thead>
+<tr>
+<th>한 일</th>
+<th>어디서</th>
+<th>결과물</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git·uv·Claude Code 설치와 버전 확인</td>
+<td>작업 창</td>
+<td><code>git --version</code> 등이 버전을 출력</td>
+</tr>
+<tr>
+<td>실행 정책, 실습 폴더와 git 저장소, <code>.gitignore</code> 준비</td>
+<td>작업 창</td>
+<td><code>C:\lab\law-graph</code></td>
+</tr>
+<tr>
+<td>Neo4j Desktop 설치, <code>law-graph</code> 인스턴스 만들고 시작</td>
+<td>Neo4j Desktop</td>
+<td>Local instance <code>law-graph</code>, Running 상태</td>
+</tr>
+<tr>
+<td>비밀번호를 <code>.env</code>에 저장, <code>env.ps1</code> 작성</td>
+<td>작업 창</td>
+<td><code>.env</code>(git에 올라가지 않음), <code>env.ps1</code></td>
+</tr>
+<tr>
+<td>접속 확인</td>
+<td>Neo4j Browser / 작업 창</td>
+<td><code>dbms.components()</code> 결과, <code>curl.exe</code> 응답</td>
+</tr>
+</tbody>
+</table>
+<p><strong>기억할 것:</strong> 실습하는 동안 Neo4j Desktop을 열어 두고 <code>law-graph</code>를 Running 상태로 둡니다. Cypher 질의는 <strong>Neo4j Browser</strong>에, PowerShell 명령은 <strong>작업 창</strong>에 입력합니다. 새 작업 창을 열면 언제나 <code>Set-Location C:\lab\law-graph; . .\env.ps1</code>부터 실행합니다.</p>
+<p><strong>다음 장(4장)에서 할 일:</strong> 지금 접속한 Neo4j Browser에서 작은 연습용 그래프(위험물안전관리법 제15조 일부)를 직접 만들고 조회하면서 <code>CREATE</code>·<code>MERGE</code>·<code>MATCH</code> 같은 Cypher 기본 문법을 익힙니다.</p>
+<h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
+<details class="answer">
+<summary>Neo4j Desktop을 쓰면 JDK를 따로 설치하지 않아도 되는 까닭은 무엇인가요?</summary>
+<p>Neo4j는 자바 프로그램이지만, Neo4j Desktop 안에 Neo4j를 실행하는 자바가 함께 들어 있습니다. Desktop은 인스턴스를 시작할 때 이 자바를 씁니다. 이 교재는 질의도 Neo4j Browser에서 실행하므로 PC에 따로 자바를 설치할 일이 없습니다.</p>
+</details>
+<details class="answer">
+<summary>비밀번호를 Desktop에 한 번, .env에 한 번 입력하는 까닭은 무엇인가요?</summary>
+<p>Desktop에 입력한 비밀번호는 Neo4j 데이터베이스의 <code>neo4j</code> 사용자 비밀번호입니다. <code>.env</code>에 저장한 값은 6장의 파이썬 코드와 8장의 MCP 서버가 그 데이터베이스에 접속할 때 쓰는 값입니다. 둘이 같아야 접속됩니다. <code>.env</code>는 <code>.gitignore</code>에 들어 있어 커밋되지 않습니다.</p>
+</details>
+    </article>
+    <nav class="pager"><a class="prev" href="understand-graph.html"><span>이전</span>Graph 와 GraphRAG 동작 과정</a><a class="next" href="cypher-basics.html"><span>다음</span>Cypher 기초</a></nav>
+    <footer class="foot">© uEngine Solutions · <a href="https://www.uengine.org/contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
+  </main>
+  <aside class="toc"><div class="toc-head">이 장에서</div><ul><li><a href="#무엇을-왜">무엇을 · 왜</a></li><li><a href="#따라-하기">따라 하기</a></li><li><a href="#확인">확인</a><ul><li><a href="#1-버전">1. 버전</a></li><li><a href="#2-작업-창에서-포트-확인">2. 작업 창에서 포트 확인</a></li></ul></li><li><a href="#멈추기-다시-켜기-지우기">멈추기 · 다시 켜기 · 지우기</a></li><li><a href="#정리와-다음-장">정리와 다음 장</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></aside>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

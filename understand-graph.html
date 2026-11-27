@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph 와 GraphRAG 동작 과정 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼</title>
+<meta name="description" content="실습에 들어가기 전에 왜 법령 질문에 그래프가 필요한지, GraphRAG가 글을 그래프로 바꾸고(적재) 그래프에서 답을 찾는(질의) 과정이 어떻게 이루어지는지 정리합니다. 이 장에는 입력할 명령이 없습니다. 3장부터 Claude Code가 하는 일이 어느 단계에 해당하는지 알아보는 지도로 쓰세요.">
+<link rel="canonical" href="https://www.uengine.org/docs/graphrag-law-windows/understand-graph.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Graph 와 GraphRAG 동작 과정 — 법령 GraphRAG 실습 · Neo4j × Claude Code 튜토리얼">
+<meta property="og:description" content="실습에 들어가기 전에 왜 법령 질문에 그래프가 필요한지, GraphRAG가 글을 그래프로 바꾸고(적재) 그래프에서 답을 찾는(질의) 과정이 어떻게 이루어지는지 정리합니다. 이 장에는 입력할 명령이 없습니다. 3장부터 Claude Code가 하는 일이 어느 단계에 해당하는지 알아보는 지도로 쓰세요.">
+<meta property="og:url" content="https://www.uengine.org/docs/graphrag-law-windows/understand-graph.html">
+<meta property="og:image" content="https://www.uengine.org/docs/graphrag-law-windows/img/article15-graph.webp">
+<link rel="icon" href="https://www.uengine.org/images/favicon.png" type="image/png" sizes="any">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/docs.css">
+<link rel="stylesheet" href="assets/code.css">
+<script>try{var t=localStorage.getItem('inddocs-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0DTYBRCZDQ"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0DTYBRCZDQ');</script>
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1869530160891593');if(window.top===window.self)fbq('track','PageView');</script>
+</head>
+<body>
+<header class="top">
+  <button class="menu-btn" type="button" aria-label="목차 열기" aria-controls="side" aria-expanded="false">☰</button>
+  <a class="brand" href="index.html"><img class="brand-logo" src="img/hoseo-logo.png" alt="호서대학교" width="111" height="30"><span>법령 GraphRAG 실습 · Neo4j×Claude</span></a>
+  <div class="search">
+    <input id="q" type="search" placeholder="검색 (예: Create instance, env.ps1, MERGE, read-cypher)" autocomplete="off" aria-label="튜토리얼 검색">
+    <div id="results" class="results" hidden></div>
+  </div>
+  <nav class="links">
+    <a href="https://www.uengine.org/contents/axschool.html">AX School</a>
+    <a href="https://www.uengine.org/index.html">uEngine</a>
+    <button id="theme" type="button" aria-label="낮/밤 테마 바꾸기">◐</button>
+  </nav>
+</header>
+<div class="wrap">
+  <aside id="side" class="side"><div class="nav-part">시작하기</div><ul>
+<li><a href="index.html"><span class="n">01</span>무엇을 만들고, 무엇이 필요한가</a></li>
+</ul>
+<div class="nav-part">이론</div><ul>
+<li><a href="understand-graph.html" class="on" aria-current="page"><span class="n">02</span>Graph 와 GraphRAG 동작 과정</a></li>
+</ul>
+<div class="nav-part">준비</div><ul>
+<li><a href="neo4j-windows.html"><span class="n">03</span>Neo4j Desktop 설치하기</a></li>
+<li><a href="cypher-basics.html"><span class="n">04</span>Cypher 기초</a></li>
+</ul>
+<div class="nav-part">구축</div><ul>
+<li><a href="schema.html"><span class="n">05</span>골든 퀘스천에서 스키마 설계하기</a></li>
+<li><a href="ingest.html"><span class="n">06</span>인제스천 바이브 코딩: PDF → 조·항·호 → Neo4j</a></li>
+<li><a href="disambiguation.html"><span class="n">07</span>엔티티 추출과 중의성 해소</a></li>
+</ul>
+<div class="nav-part">질의</div><ul>
+<li><a href="mcp.html"><span class="n">08</span>Neo4j MCP 서버 연결</a></li>
+<li><a href="questions.html"><span class="n">09</span>골든 퀘스천 5개 묻기</a></li>
+</ul></aside>
+  <main class="doc">
+    <div class="crumb">이론<span class="chap">2</span></div>
+    <h1>Graph 와 GraphRAG 동작 과정</h1>
+    <article>
+<blockquote>
+<p>실습에 들어가기 전에 왜 법령 질문에 그래프가 필요한지, GraphRAG가 글을 그래프로 바꾸고(적재) 그래프에서 답을 찾는(질의) 과정이 어떻게 이루어지는지 정리합니다. 이 장에는 입력할 명령이 없습니다. 3장부터 Claude Code가 하는 일이 어느 단계에 해당하는지 알아보는 지도로 쓰세요.</p>
+</blockquote>
+<h2 id="왜-그래프인가">왜 그래프인가<a class="anchor" href="#왜-그래프인가" title="Permanent link">#</a></h2>
+<h3 id="지식의-정확도">지식의 정확도<a class="anchor" href="#지식의-정확도" title="Permanent link">#</a></h3>
+<p>법령 질문의 답은 낱말 하나만 틀려도 쓸 수 없습니다. 「30일」과 「14일」, 「시ㆍ도지사」와 「소방서장」, 「벌금」과 「과태료」를 바꿔 말하면 실무에서 큰 문제가 됩니다. 그래서 이 실습의 답은 두 가지를 갖춰야 합니다.</p>
+<ul>
+<li>값(기한·기관·금액)이 원문과 글자까지 일치해야 합니다.</li>
+<li>어느 조문을 거쳐 나온 답인지 함께 보여 줘야 합니다. 사람이 원문을 확인할 수 있어야 믿고 쓸 수 있습니다.</li>
+</ul>
+<h3 id="text2sql과-비교-스키마-관리-비용">Text2SQL과 비교: 스키마 관리 비용<a class="anchor" href="#text2sql과-비교-스키마-관리-비용" title="Permanent link">#</a></h3>
+<p>Text2SQL은 LLM이 질문을 SQL로 바꿔 관계형 DB에서 실행하고, 그 결과로 답을 만듭니다. 값이 DB에서 그대로 나오므로 숫자와 기한은 정확합니다.</p>
+<p>약점은 <strong>스키마 관리 비용</strong>입니다. 법령을 테이블에 담으면 조·항·호·목 테이블에 더해 조문 인용, 하위법령 위임, 벌칙 호가 가리키는 의무, 형량, 용어 정의를 모두 따로 연결해야 합니다. 관계가 하나 늘 때마다 테이블을 바꾸고 LLM에 주는 스키마 설명도 고쳐야 합니다.</p>
+<p>그래프 DB에서는 새 관계가 <code>MERGE (a)-[:IMPLEMENTS]-&gt;(b)</code> 한 줄로 생기고, DB가 데이터에서 스키마를 뽑아 돌려줍니다. 조문을 몇 단계 건너는 조회도 <code>-[*1..3]-&gt;</code>처럼 길이만 적으면 됩니다. 다만 그래프라고 설계가 필요 없는 것은 아닙니다. 무엇을 노드와 관계로 담을지는 여전히 사람이 정해야 하고, 이 일을 5장에서 골든 퀘스천에서 출발해 합니다.</p>
+<h3 id="기본-rag와-비교-검색-보강-생성">기본 RAG와 비교: 검색 · 보강 · 생성<a class="anchor" href="#기본-rag와-비교-검색-보강-생성" title="Permanent link">#</a></h3>
+<p>기본 RAG(Retrieval-Augmented Generation)는 세 단계로 이루어집니다.</p>
+<ol>
+<li><strong>검색</strong>: 문서를 덩어리(청크)로 잘라 임베딩해 두고, 질문과 뜻이 가까운 덩어리 몇 개를 가져옵니다.</li>
+<li><strong>보강</strong>: 질문과 가져온 덩어리를 하나의 프롬프트로 묶습니다.</li>
+<li><strong>생성</strong>: LLM이 그 자료만 보고 답합니다.</li>
+</ol>
+<figure><a href="img/basic-rag.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="기본 RAG에 골든 퀘스천 5번을 넣은 모습. 조문 단위로 자르고 임베딩으로 찾은 상위 5개는 모두 의무를 정한 조문이고, 벌칙 조문은 포함되지 않았습니다" src="img/basic-rag.svg" loading="lazy" decoding="async"></a><figcaption>기본 RAG에 골든 퀘스천 5번을 넣은 모습. 조문 단위로 자르고 임베딩으로 찾은 상위 5개는 모두 의무를 정한 조문이고, 벌칙 조문은 포함되지 않았습니다</figcaption></figure>
+<p>이 방식은 <strong>답이 한 조문에 모여 있는 질문</strong>에 강합니다. <span class="tip" tabindex="0" data-tip="위험물안전관리자가 해임되거나 퇴직하면 관계인은 며칠 안에 다시 선임해야 하고, 선임한 뒤에는 어떤 절차를 밟아야 하는가?">골든 퀘스천 2번</span>의 「30일」과 「14일」은 법 제15조 제2항·제3항에 함께 있어 벡터 검색으로도 잘 찾습니다.</p>
+<p>반면 「제15조를 어기면 어떤 처벌을 받나」 같은 질문(<span class="tip" tabindex="0" data-tip="안전관리자 선임 의무(제15조)나 정기점검 의무(제18조)를 지키지 않으면 어느 벌칙·과태료 조항이 적용되는가?">골든 퀘스천 5번</span>)에는 약합니다. 벌칙 조문은 「제15조제1항 또는 제2항의 규정을 위반하여 …」처럼 대상 의무를 조 번호로만 가리키는 호를 길게 늘어놓은 목록이라, 질문과 뜻이 가까운 것은 벌칙 조문이 아니라 의무를 정한 조문입니다. 벌칙 조문이 빠진 자료를 받은 LLM은 「자료에서 찾을 수 없음」이라고 답하고, 이 말이 「법에 없다」처럼 읽히는 것이 가장 위험합니다.</p>
+<h3 id="멀티홉-질의-문서-표현과-그래프-표현">멀티홉 질의: 문서 표현과 그래프 표현<a class="anchor" href="#멀티홉-질의-문서-표현과-그래프-표현" title="Permanent link">#</a></h3>
+<p>그래프의 가장 큰 장점은 <strong>멀티홉 질의</strong>, 곧 여러 단계를 거쳐야 하는 질의를 한 번에 처리할 수 있다는 점입니다.</p>
+<figure><a href="img/doc-vs-graph.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="위: 같은 내용을 조문 청크로 둔 문서 표현. 아래: 관계로 이은 그래프 표현. 「제15조를 어기면?」에서 형량까지 가려면 관계 네 개를 건너야 합니다(그림에는 일부만 표시)" src="img/doc-vs-graph.svg" loading="lazy" decoding="async"></a><figcaption>위: 같은 내용을 조문 청크로 둔 문서 표현. 아래: 관계로 이은 그래프 표현. 「제15조를 어기면?」에서 형량까지 가려면 관계 네 개를 건너야 합니다(그림에는 일부만 표시)</figcaption></figure>
+<p>문서로 두면 의무(제15조), 그 의무를 가리키는 벌칙 호(제36조 제6호), 형량(제36조 머리글)이 서로 다른 덩어리에 흩어지고, 이를 이어 주는 단서는 「제15조제1항」이라는 번호뿐입니다. 검색 한 번으로는 세 덩어리를 함께 가져오기 어렵습니다.</p>
+<p>그래프로 두면 그 번호가 이미 <code>PENALIZES</code>(벌칙 호 → 의무 항), <code>IMPOSES</code>(벌칙 조 → 형량) 같은 관계로 이어져 있습니다. Cypher 질의 한 번으로 의무 조항 → 벌칙 호 → 형량까지 한꺼번에 나옵니다. 9장에서 Claude는 이런 경로를 찾는 Cypher를 스스로 써서 답합니다.</p>
+<figure><a href="img/gl-04b-penalty.webp" target="_blank" rel="noopener" title="크게 보기"><img alt="제15조에서 벌칙 호와 형량까지 이어진 경로를 Neo4j Browser로 그린 결과(노드 28 · 관계 32). 보라색 조에서 파란 항으로, 벌칙의 호가 PENALIZES로 항을 가리키고, 벌칙 조가 IMPOSES로 형량(올리브색)에 이어집니다" src="img/gl-04b-penalty.webp" loading="lazy" decoding="async"></a><figcaption>제15조에서 벌칙 호와 형량까지 이어진 경로를 Neo4j Browser로 그린 결과(노드 28 · 관계 32). 보라색 조에서 파란 항으로, 벌칙의 호가 PENALIZES로 항을 가리키고, 벌칙 조가 IMPOSES로 형량(올리브색)에 이어집니다</figcaption></figure>
+<h3 id="지식의-형식화-온톨로지와-인스턴스">지식의 형식화: 온톨로지와 인스턴스<a class="anchor" href="#지식의-형식화-온톨로지와-인스턴스" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>온톨로지(ontology)</strong>: 어떤 종류의 대상이 있고, 서로 어떤 관계를 맺으며, 어떤 속성을 갖는지 정한 <strong>틀</strong>입니다. 이 실습에서는 5장에서 <code>schema.md</code>에 적는 레이블·관계 타입·속성입니다.</li>
+<li><strong>인스턴스</strong>: 그 틀에 맞춰 채운 실제 사례입니다. 「위험물안전관리법 제15조제3항」 같은 노드 하나하나입니다. 틀과 사례를 합쳐 <strong>지식 그래프</strong>라고 부릅니다.</li>
+</ul>
+<figure><a href="img/ontology-instance.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="왼쪽은 틀(레이블과 관계 타입), 오른쪽은 그 틀로 채운 실제 노드. 같은 색은 같은 레이블입니다" src="img/ontology-instance.svg" loading="lazy" decoding="async"></a><figcaption>왼쪽은 틀(레이블과 관계 타입), 오른쪽은 그 틀로 채운 실제 노드. 같은 색은 같은 레이블입니다</figcaption></figure>
+<p>빵틀과 빵에 빗대면 쉽습니다. 빵틀(온톨로지)을 한 번 잘 만들어 두면 같은 틀로 다른 법령의 빵(인스턴스)을 계속 구울 수 있습니다. 이 실습에서 두 층을 만드는 주체는 다릅니다.</p>
+<table>
+<thead>
+<tr>
+<th>층</th>
+<th>무엇</th>
+<th>누가 만드나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>틀</td>
+<td>노드 레이블, 관계 타입, 속성</td>
+<td>사람이 골든 퀘스천에서 출발해 Claude Code와 설계하고 검토(5장)</td>
+</tr>
+<tr>
+<td>인스턴스 · 구조</td>
+<td>법령·조·항·호·목, 인용·위임·벌칙 관계</td>
+<td>Claude Code가 작성한 코드가 규칙에 따라 PDF에서 추출(6장)</td>
+</tr>
+<tr>
+<td>인스턴스 · 의미</td>
+<td>주체(Actor)와 의무·권한(Norm)</td>
+<td>LLM이 조문에서 추출하고 사람이 검토(7장)</td>
+</tr>
+</tbody>
+</table>
+<p>그래프 DB가 형식화에 잘 맞는 이유는 틀이 그대로 저장 구조가 되기 때문입니다. 종류는 레이블로, 관계는 관계 타입으로, 속성은 속성으로 옮겨지고, Neo4j Browser에서 틀과 데이터를 그림으로 바로 볼 수 있습니다.</p>
+<h3 id="속성-그래프lpg와-rdf-그리고-neo4j-cypher">속성 그래프(LPG)와 RDF, 그리고 Neo4j · Cypher<a class="anchor" href="#속성-그래프lpg와-rdf-그리고-neo4j-cypher" title="Permanent link">#</a></h3>
+<p>그래프를 저장하는 모델은 크게 두 가지입니다.</p>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>속성 그래프(LPG)</th>
+<th>RDF(시맨틱 그래프)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기본 단위</td>
+<td>노드 · 관계 · 속성</td>
+<td>주어 · 술어 · 목적어(트리플)</td>
+</tr>
+<tr>
+<td>질의 언어</td>
+<td>Cypher · GQL</td>
+<td>SPARQL</td>
+</tr>
+<tr>
+<td>강점</td>
+<td>직관적인 모델링, 개발 친화</td>
+<td>의미 추론, 조직 간 데이터 통합</td>
+</tr>
+<tr>
+<td>대표 제품</td>
+<td>Neo4j · Amazon Neptune</td>
+<td>GraphDB · Stardog</td>
+</tr>
+</tbody>
+</table>
+<p>이 실습은 속성 그래프 DB인 <strong>Neo4j</strong>를 씁니다. 속성 그래프는 관계에도 속성을 붙일 수 있어, 예를 들어 「제39조가 제15조를 가리킨다」는 관계에 「제5호에서」라는 정보를 함께 담을 수 있습니다. <strong>Cypher</strong>는 찾으려는 모양을 <code>(노드)-[:관계]-&gt;(노드)</code>처럼 화살표 그림으로 적는 질의 언어이고, 4장에서 직접 써 봅니다. 그래프 DB가 관계형 DB를 대체하는 것은 아닙니다. 거래처럼 행 단위로 쌓이는 데이터는 관계형 DB에, 참조와 위임처럼 연결이 핵심인 지식은 그래프에 두고 함께 쓰는 것이 일반적입니다.</p>
+<h2 id="graphrag-동작-과정">GraphRAG 동작 과정<a class="anchor" href="#graphrag-동작-과정" title="Permanent link">#</a></h2>
+<p>GraphRAG는 두 과정으로 이루어집니다. 문서를 한 번 그래프로 <strong>적재</strong>하고, 질문을 받을 때마다 그래프에서 <strong>질의</strong>해 답을 만듭니다.</p>
+<h3 id="적재-글을-그래프로-바꾸는-3단계">적재: 글을 그래프로 바꾸는 3단계<a class="anchor" href="#적재-글을-그래프로-바꾸는-3단계" title="Permanent link">#</a></h3>
+<figure><a href="img/ingest-3steps.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="적재 3단계를 위험물안전관리법으로 본 예. 조 단위로 자르고, LLM이 조문에서 주체·할 일·기한·상대를 뽑고, 서로 다른 표기를 노드 하나로 합칩니다" src="img/ingest-3steps.svg" loading="lazy" decoding="async"></a><figcaption>적재 3단계를 위험물안전관리법으로 본 예. 조 단위로 자르고, LLM이 조문에서 주체·할 일·기한·상대를 뽑고, 서로 다른 표기를 노드 하나로 합칩니다</figcaption></figure>
+<p><strong>1. 조각내기(Chunking).</strong> LLM이 한 번에 읽을 수 있는 크기로 문서를 자릅니다. 법령에는 조(條)라는 자연스러운 단위가 있어 이 실습에서는 조 하나를 덩어리 하나로 자릅니다. 조·항·호·목의 구조는 LLM 없이 「제N조」 같은 문형과 들여쓰기로 나눕니다(6장). 구조는 규칙으로 정확하게, 사람이 읽어야 아는 의미만 LLM에 맡기는 분업입니다.</p>
+<p><strong>2. 엔티티 · 관계 추출.</strong> 덩어리마다 LLM에 보내 엔티티(노드)와 관계(엣지)를 뽑습니다. 이 실습에서는 조문 속 주체·기관과 「누가 → 무엇을 해야 하나 → 언제까지 → 누구에게」를 뽑습니다. 예를 들어 법 제15조제3항에서는 「제조소등의 관계인이, 안전관리자를 선임한 날부터 14일 이내에, 소방본부장 또는 소방서장에게 신고해야 한다」는 의무가 나옵니다. 이것이 그래프에서 <code>Norm</code> 노드가 되고, 주체와 상대는 <code>Actor</code> 노드로 이어집니다(7장).</p>
+<p><strong>3. 엔티티 중의성 해소(Entity Disambiguation).</strong> 조문마다 따로 뽑으면 같은 대상이 여러 표기로 나뉩니다. 「관계인」만 해도 「제조소등의 관계인」, 「당해 제조소등의 관계인」, 「제조소 등의 관계인」처럼 여러 가지입니다. 그대로 두면 질문의 「관계인」이 여러 노드에 흩어지므로, 같은 대상인 표기를 노드 하나로 합칩니다. 방법은 두 가지입니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LLM 방식</th>
+<th>규칙·사전 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>방법</td>
+<td>이름 목록을 주고 같은 뜻에 같은 번호를 매기게 함</td>
+<td>법이 정한 정의·약칭을 사전으로 두고 표기를 통일해 비교</td>
+</tr>
+<tr>
+<td>잘하는 것</td>
+<td>「관할 소방서장」과 「소방서장」처럼 표기가 조금 다른 것</td>
+<td>「탱크시험자」와 「탱크안전성능시험자」처럼 법에서 정한 약칭</td>
+</tr>
+<tr>
+<td>약점</td>
+<td>「관계인」과 「관계자」처럼 뜻이 다른 것을 합치기도 함, 비용이 듦</td>
+<td>표기가 조금만 달라도 못 묶음</td>
+</tr>
+</tbody>
+</table>
+<p>어느 한쪽만으로는 부족해서, 이 실습에서는 두 결과를 합친 뒤 사람이 검토해 정리합니다(7장).</p>
+<h3 id="질의-그래프에서-답을-찾는-5단계">질의: 그래프에서 답을 찾는 5단계<a class="anchor" href="#질의-그래프에서-답을-찾는-5단계" title="Permanent link">#</a></h3>
+<p>질의는 질문 → 스키마 확인 → Cypher 생성 → 실행 → 답 생성 순서로 진행됩니다. 일반적인 구성에서는 애플리케이션 코드가 이 순서를 정해 단계를 한 번씩 호출합니다. 이 실습에서는 <strong>Claude Code</strong>가 애플리케이션 자리를, <strong>Neo4j MCP 서버</strong>가 DB와의 통로를 맡고, 모델이 어느 도구를 언제 부를지 스스로 정합니다. 그래서 Cypher가 틀리면 오류 문구를 읽고 고쳐 다시 실행하고, 결과가 부족하면 더 조회합니다.</p>
+<figure><a href="img/query-sequence.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="질의 순서도. 일반적인 구성의 UI·Application API·Neo4j·LLM 자리에 터미널·Claude Code·Neo4j MCP 서버·Claude 모델이 들어갑니다" src="img/query-sequence.svg" loading="lazy" decoding="async"></a><figcaption>질의 순서도. 일반적인 구성의 UI·Application API·Neo4j·LLM 자리에 터미널·Claude Code·Neo4j MCP 서버·Claude 모델이 들어갑니다</figcaption></figure>
+<ol>
+<li><strong>엔티티 연결(Entity Linking)</strong>: 질문 속 낱말(예: 「위험물안전관리자」, 「해임」, 「관계인」)이 그래프의 어느 노드나 속성을 가리키는지 정합니다.</li>
+<li><strong>스키마를 컨텍스트에</strong>: <code>get-schema</code> 도구로 그래프에 어떤 레이블·관계·속성이 있는지 읽습니다. 모델은 이것만 보고 「<code>Norm</code>에 기한 속성이 있고 <code>BASED_ON</code>으로 조문에 이어진다」는 것을 파악합니다.</li>
+<li><strong>Cypher 생성</strong>: 스키마와 질문으로 Cypher를 씁니다. 처음 쓴 질의가 틀리는 일도 흔하며, 모델이 오류를 읽고 수정합니다.</li>
+<li><strong>실행</strong>: <code>read-cypher</code> 도구로 질의를 실행해 관련된 부분 그래프(의무, 근거 조문, <del>하위법령 절차,</del> 벌칙)를 받아 옵니다.</li>
+<li><strong>답 생성</strong>: 질문과 받아 온 결과로 답을 씁니다. 좋은 답은 LLM이 뽑은 값만 믿지 않고 함께 가져온 조문 원문과 대조했다고 밝힙니다.</li>
+</ol>
+<h3 id="적재-때-중의성-해소와-질문-때-엔티티-연결">적재 때 중의성 해소와 질문 때 엔티티 연결<a class="anchor" href="#적재-때-중의성-해소와-질문-때-엔티티-연결" title="Permanent link">#</a></h3>
+<p>둘 다 「같은 것을 알아보는」 일이라 헷갈리기 쉽지만, 시점과 결과가 다릅니다.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>엔티티 중의성 해소(적재 때)</th>
+<th>엔티티 연결(질문 때)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>언제</td>
+<td>그래프를 만들 때 한 번</td>
+<td>질문을 받을 때마다</td>
+</tr>
+<tr>
+<td>하는 일</td>
+<td>같은 대상인지 판정해 노드 하나로 합침</td>
+<td>기존 노드 중 어디에 연결할지 고름</td>
+</tr>
+<tr>
+<td>그래프</td>
+<td>바뀜</td>
+<td>바뀌지 않음</td>
+</tr>
+<tr>
+<td>예</td>
+<td>「관계인」의 여러 표기 → Actor 「관계인」 하나</td>
+<td>질문의 「관계인」 → Actor 「관계인」</td>
+</tr>
+</tbody>
+</table>
+<p>두 과정은 이어져 있습니다. 질문의 「관계인」 한 낱말로 관련 의무가 한꺼번에 나오는 것은 적재 때 여러 표기를 하나로 합쳐 두었기 때문입니다.</p>
+<h3 id="검색-색인과의-혼합">검색 색인과의 혼합<a class="anchor" href="#검색-색인과의-혼합" title="Permanent link">#</a></h3>
+<p>그래프 질의는 어디서 출발할지 알아야 시작할 수 있습니다. 질문의 낱말이 조문 표기와 다르거나 조 번호를 모를 때는 색인으로 출발점을 찾고, 그곳에서 관계를 따라 범위를 넓힙니다.</p>
+<figure><a href="img/hybrid-retrieval.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="색인으로 진입 노드(조문)를 찾고, 관계를 따라 하위법령·벌칙·형량까지 검색 범위를 넓혀 LLM에 넘기는 혼합 방식" src="img/hybrid-retrieval.svg" loading="lazy" decoding="async"></a><figcaption>색인으로 진입 노드(조문)를 찾고, 관계를 따라 하위법령·벌칙·형량까지 검색 범위를 넓혀 LLM에 넘기는 혼합 방식</figcaption></figure>
+<ul>
+<li><strong>전문 색인(full-text index)</strong>: 낱말로 찾습니다. 한국어는 <code>cjk</code> 분석기를 써야 「선임」으로 「선임하여야」를 찾을 수 있습니다(4장).</li>
+<li><strong>벡터 색인(vector index)</strong>: 임베딩의 유사도로 뜻이 가까운 노드를 찾습니다. 이 실습에서는 만들지 않지만, 벡터 검색으로 출발점을 찾은 뒤 <code>PENALIZES</code>·<code>IMPLEMENTS</code> 관계를 따라가면 벡터 검색이 놓친 벌칙 조문을 보충할 수 있습니다.</li>
+</ul>
+<h2 id="정리와-다음-장">정리와 다음 장<a class="anchor" href="#정리와-다음-장" title="Permanent link">#</a></h2>
+<p><strong>이 장에서 한 일</strong></p>
+<table>
+<thead>
+<tr>
+<th>한 일</th>
+<th>어디서</th>
+<th>남은 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>법령 질문에 그래프가 필요한 이유(정확도, 멀티홉)를 정리했습니다</td>
+<td>이 페이지</td>
+<td>5장 스키마 설계의 출발점</td>
+</tr>
+<tr>
+<td>적재 3단계(조각내기 → 추출 → 중의성 해소)를 익혔습니다</td>
+<td>이 페이지</td>
+<td>6·7장에서 직접 실행</td>
+</tr>
+<tr>
+<td>질의 5단계와 Claude Code·MCP 서버의 역할을 익혔습니다</td>
+<td>이 페이지</td>
+<td>8·9장에서 직접 실행</td>
+</tr>
+</tbody>
+</table>
+<p><strong>왜 중요한가요?</strong> 3장부터는 명령과 Claude Code의 작업이 이어집니다. 지금 하는 일이 적재의 어느 단계인지, 질의의 어느 단계인지 알고 있으면 결과가 이상할 때 어디를 고쳐야 할지 바로 판단할 수 있습니다.</p>
+<p><strong>다음 장(3장)에서 할 일:</strong> Git·uv·Claude Code를 설치하고, Neo4j Desktop을 내려받아 설치한 뒤 실습용 인스턴스 <code>law-graph</code>를 만들어 시작합니다. 명령은 <strong>작업 창(Windows PowerShell)</strong> 에, 설치·인스턴스 관리는 <strong>Neo4j Desktop</strong> 화면에서 합니다.</p>
+<h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
+<details class="answer">
+<summary>「제15조를 어기면 어떤 처벌을 받나」가 기본 RAG에 특히 어려운 이유는 무엇인가요?</summary>
+<p>벌칙 조문은 대상 의무를 조 번호로만 가리키고, 형량은 각 호 위 머리글에 따로 있습니다. 질문과 뜻이 가까운 것은 의무를 정한 조문이라 벡터 검색은 그쪽을 먼저 가져오고 벌칙 조문은 순위 밖으로 밀립니다. 의무 조항 → 벌칙 호 → 형량이 서로 다른 덩어리에 흩어져 있어 검색 한 번으로 모으기 어렵습니다.</p>
+</details>
+<details class="answer">
+<summary>온톨로지와 인스턴스는 각각 무엇인가요?</summary>
+<p>온톨로지는 레이블·관계 타입·속성을 정한 틀(이 실습의 <code>schema.md</code>)이고, 인스턴스는 그 틀에 맞춰 PDF에서 채운 실제 노드와 관계(예: 「위험물안전관리법 제15조제3항」 노드)입니다.</p>
+</details>
+<details class="answer">
+<summary>적재 때 중의성 해소가 안 되어 있으면 질문 때 어떤 일이 생기나요?</summary>
+<p>질문의 「관계인」이 노드 하나에 연결되어도, 「제조소등의 관계인」처럼 따로 남은 노드에 이어진 의무는 나오지 않습니다. 질의할 때 표기를 하나하나 알아맞혀야 하므로 빠뜨리기 쉽습니다.</p>
+</details>
+    </article>
+    <nav class="pager"><a class="prev" href="index.html"><span>이전</span>무엇을 만들고, 무엇이 필요한가</a><a class="next" href="neo4j-windows.html"><span>다음</span>Neo4j Desktop 설치하기</a></nav>
+    <footer class="foot">© uEngine Solutions · <a href="https://www.uengine.org/contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
+  </main>
+  <aside class="toc"><div class="toc-head">이 장에서</div><ul><li><a href="#왜-그래프인가">왜 그래프인가</a><ul><li><a href="#지식의-정확도">지식의 정확도</a></li><li><a href="#text2sql과-비교-스키마-관리-비용">Text2SQL과 비교: 스키마 관리 비용</a></li><li><a href="#기본-rag와-비교-검색-보강-생성">기본 RAG와 비교: 검색 · 보강 · 생성</a></li><li><a href="#멀티홉-질의-문서-표현과-그래프-표현">멀티홉 질의: 문서 표현과 그래프 표현</a></li><li><a href="#지식의-형식화-온톨로지와-인스턴스">지식의 형식화: 온톨로지와 인스턴스</a></li><li><a href="#속성-그래프lpg와-rdf-그리고-neo4j-cypher">속성 그래프(LPG)와 RDF, 그리고 Neo4j · Cypher</a></li></ul></li><li><a href="#graphrag-동작-과정">GraphRAG 동작 과정</a><ul><li><a href="#적재-글을-그래프로-바꾸는-3단계">적재: 글을 그래프로 바꾸는 3단계</a></li><li><a href="#질의-그래프에서-답을-찾는-5단계">질의: 그래프에서 답을 찾는 5단계</a></li><li><a href="#적재-때-중의성-해소와-질문-때-엔티티-연결">적재 때 중의성 해소와 질문 때 엔티티 연결</a></li><li><a href="#검색-색인과의-혼합">검색 색인과의 혼합</a></li></ul></li><li><a href="#정리와-다음-장">정리와 다음 장</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></aside>
+</div>
+<script src="assets/docs.js"></script>
+</body>
+</html>

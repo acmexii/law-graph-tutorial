@@ -93,7 +93,7 @@
 <h2 id="따라-하기">따라 하기<a class="anchor" href="#따라-하기" title="Permanent link">#</a></h2>
 <ol class="steps">
 <li>
-<p><strong>MCP가 연결된 세션을 엽니다.</strong> 새 PowerShell 창이라면 8장처럼 <code>Set-Location C:\lab\law-graph; . .\env.ps1</code> 뒤 <code>claude</code>를 실행하고, <code>/mcp</code>에서 <code>✔ neo4j</code>를 확인합니다.</p>
+<p><strong>MCP가 연결된 세션을 엽니다.</strong> 새 PowerShell 창이라면 8장처럼 <code>Set-Location C:\lab\law-graph2; . .\env.ps1</code> 뒤 <code>claude</code>를 실행하고, <code>/mcp</code>에서 <code>✔ neo4j</code>를 확인합니다.</p>
 <p><strong>왜 하나요?</strong> 앞 장의 대화가 남아 있지 않은 새 세션에서 물어야 Claude가 그래프만 보고 답하는지 공정하게 평가할 수 있습니다.</p>
 </li>
 <li>
@@ -239,7 +239,7 @@
 <p>PowerShell 반복문으로 실행합니다(Windows PowerShell 5.1과 7 모두 동작). 질문은 5장에서 만든 <code>golden-questions.md</code>의 「1. …」 형식 줄에서 읽습니다. 질문 15개를 차례로 실행하므로 10분 안팎 걸리고, 구독 플랜의 사용 한도를 씁니다. 먼저 <code>$reps = 1</code>로 한 번씩만 돌려 보는 것을 권합니다.</p>
 <p>반복 실행 전에 <strong>MCP 서버가 연결되는지 먼저 확인합니다.</strong> MCP 서버가 연결되지 않은 채 헤드리스로 질문하면 Claude가 답을 내지 못하고 10분 넘게 멈춰 있을 수 있습니다(예: APOC가 꺼져 있을 때). <code>claude mcp list</code>에 <code>✓ Connected</code>(8장에서 승인했다면) 또는 <code>⏸ Pending approval</code>이 아니라 <code>✗ Failed</code>가 나오면 반복 실행을 시작하지 말고 <a href="mcp.html">8장 「막히면」</a>부터 해결합니다. 실행 중 멈춘 것 같으면 Ctrl+C로 중단합니다.</p>
 <p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
-<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph2</span>
 <span class="p">.</span> <span class="p">.\</span><span class="n">env</span><span class="p">.</span><span class="n">ps1</span>
 <span class="n">claude</span> <span class="n">mcp</span> <span class="n">list</span>          <span class="c"># neo4j 가 Failed 가 아닌지 확인한 뒤 아래를 실행합니다</span>
 <span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span> <span class="n">runs</span><span class="p">\</span><span class="n">graph</span> <span class="p">|</span> <span class="nb">Out-Null</span>
@@ -410,7 +410,7 @@
 <p>질문의 「위험물안전관리자」에 「안전관리자」라는 문자열이 포함되어 있어 문자열 포함 여부만으로도 연결되었습니다. 문자열이 겹치지 않으면 상황이 다릅니다. 질문에 쓴 「시·도지사」(가운뎃점 ·)는 조문의 「시ㆍ도지사」(ㆍ)와 글자가 달라 문자열 포함 여부로는 일치하지 않지만, Term 「시ㆍ도지사」의 별칭 키(<code>normKeys</code>의 「시·도지사」)로는 일치합니다. 7장의 별칭과 전문 색인이 이런 역할을 합니다.</p>
 <div class="admonition warning">
 <p class="admonition-title">막히면</p>
-<p><strong>다른 날 다시 열었더니 neo4j 도구가 없습니다.</strong> 증상: <code>/mcp</code>에 neo4j가 연결되지 않고 질문해도 MCP 호출이 나오지 않습니다. 원인: <code>.mcp.json</code>의 <code>${NEO4J_PASSWORD}</code>는 claude를 실행한 셸의 환경변수 값으로 치환되는데, 새 터미널에는 그 변수가 없습니다. 조치: <code>Set-Location C:\lab\law-graph; . .\env.ps1</code> 뒤 <code>claude</code>를 다시 실행합니다(8장).</p>
+<p><strong>다른 날 다시 열었더니 neo4j 도구가 없습니다.</strong> 증상: <code>/mcp</code>에 neo4j가 연결되지 않고 질문해도 MCP 호출이 나오지 않습니다. 원인: <code>.mcp.json</code>의 <code>${NEO4J_PASSWORD}</code>는 claude를 실행한 셸의 환경변수 값으로 치환되는데, 새 터미널에는 그 변수가 없습니다. 조치: <code>Set-Location C:\lab\law-graph2; . .\env.ps1</code> 뒤 <code>claude</code>를 다시 실행합니다(8장).</p>
 <p><strong>답에 <code>" 밖의 관계기관"</code> 같은 이상한 이름이 나옵니다.</strong> 증상: 4번 질문에서 제27조제2항 Norm의 상대방 Actor 이름이 <code>" 밖의 관계기관"</code>입니다. 원인: 7장에서 묶음 이름을 쪼갤 때 「그 밖의」의 「그」를 접속어로 잘라냈습니다. 조치: 7장 「막히면」대로 쪼개기 규칙을 고치고 <code>uv run ingest_semantic.py --reset</code>을 실행합니다. 이 교재의 기록은 고치기 전 데이터입니다.</p>
 </div>
 <h2 id="정리와-마무리">정리와 마무리<a class="anchor" href="#정리와-마무리" title="Permanent link">#</a></h2>
@@ -452,7 +452,7 @@
 <li>Claude Code가 Neo4j MCP(<code>read-cypher</code>)로 그래프를 조회해 골든 퀘스천 다섯 개에 답했습니다(8·9장).</li>
 <li>답에 인용된 조문을 학생이 직접 원문과 대조했고, 틀린 곳이 있으면 그 원인(적재·의미층·질의)을 짚을 수 있습니다(9장).</li>
 </ol>
-<p><strong>다음에 할 일:</strong> 실습이 끝나면 Neo4j Desktop에서 <code>law-graph</code>를 Stop 합니다.</p>
+<p><strong>다음에 할 일:</strong> 실습이 끝나면 Neo4j Desktop에서 <code>law-graph2</code>를 Stop 합니다.</p>
 <h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
 <p><strong>1.</strong> 헤드리스 q4-r3에서 Claude는 「제36조제15호에서 제27조로 가는 PENALIZES 관계가 없다」고 했지만 실제로는 있었습니다. 왜 이런 설명이 나왔고, 어떻게 확인하나요?</p>
 <details class="answer">

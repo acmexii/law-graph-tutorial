@@ -111,7 +111,7 @@
 <figure><a href="img/disambiguation-flow.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="적재 때는 여러 표기를 Actor 하나로 합치고, 질문 때는 질문 속 말을 그 노드에 붙입니다" src="img/disambiguation-flow.svg" loading="lazy" decoding="async"></a><figcaption>적재 때는 여러 표기를 Actor 하나로 합치고, 질문 때는 질문 속 말을 그 노드에 붙입니다</figcaption></figure>
 <div class="admonition tip">
 <p class="admonition-title">시작하기 전에</p>
-<p>6장의 적재와 원문 대조를 마치고 커밋했어야 합니다. Neo4j Desktop에서 <code>law-graph</code>가 Running이어야 하고, Claude Code는 <code>env.ps1</code>을 점 소싱한 창에서 열어 둡니다. 이 장은 <code>claude -p</code>를 조 수만큼(법률 46번, <del>3종 157번</del>) 부르므로 약 2분(<del>약 6분</del>) 동안 구독 플랜 사용량을 씁니다.</p>
+<p>6장의 적재와 원문 대조를 마치고 커밋했어야 합니다. Neo4j Desktop에서 <code>law-graph2</code>가 Running이어야 하고, Claude Code는 <code>env.ps1</code>을 점 소싱한 창에서 열어 둡니다. 이 장은 <code>claude -p</code>를 조 수만큼(법률 46번, <del>3종 157번</del>) 부르므로 약 2분(<del>약 6분</del>) 동안 구독 플랜 사용량을 씁니다.</p>
 </div>
 <h2 id="따라-하기">따라 하기<a class="anchor" href="#따라-하기" title="Permanent link">#</a></h2>
 <p>6장과 같은 Claude Code 세션에서 이어 갑니다. 결과 파일은 <code>data\extract\</code>(git 제외)에 저장됩니다. 아래 수치(조 157개, 이름 228가지, Actor 136개, Norm 410개)는 <del>위험물안전관리법 3종(법률·시행령·시행규칙)</del>으로 미리 실행해 둔 기록입니다. 법률만 쓰는 여러분의 결과는 조가 46개라 이름·Actor·Norm 수도 이보다 적게 나옵니다. 수치는 그대로 맞추기보다 「표기가 여러 갈래로 뽑히고, 합치면 줄어든다」는 흐름과 비율을 비교하는 기준으로 씁니다. 모델의 출력도 실행할 때마다 조금씩 다릅니다.</p>
@@ -177,7 +177,7 @@
 <li>
 <p><strong>합치기 전 목록을 봅니다.</strong> 입력창에서 <code>!</code>를 붙이면 셸 명령을 바로 실행합니다.</p>
 <p><strong>왜 하나요?</strong> 같은 기관이 여러 표기로 뽑힌다는 문제를 눈으로 확인해야 왜 중의성 해소가 필요한지, 어떤 기준으로 합칠지 정할 수 있습니다.</p>
-<p>별도의 PowerShell 창(<code>C:\lab\law-graph</code>)에서 실행합니다. <code>actors.tsv</code>는 첫 줄이 머리글이고 첫 열이 이름, 셋째 열이 나온 조의 수라고 가정합니다(Claude가 다른 열 순서로 만들었다면 <code>$c[0]</code>, <code>$c[2]</code>의 번호를 바꿉니다).</p>
+<p>별도의 PowerShell 창(<code>C:\lab\law-graph2</code>)에서 실행합니다. <code>actors.tsv</code>는 첫 줄이 머리글이고 첫 열이 이름, 셋째 열이 나온 조의 수라고 가정합니다(Claude가 다른 열 순서로 만들었다면 <code>$c[0]</code>, <code>$c[2]</code>의 번호를 바꿉니다).</p>
 <p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
 <div class="copy hl"><pre><span></span><code><span class="nb">Get-Content</span> <span class="n">-Encoding</span> <span class="n">utf8</span> <span class="n">data</span><span class="p">\</span><span class="n">extract</span><span class="p">\</span><span class="n">actors</span><span class="p">.</span><span class="n">tsv</span> <span class="p">|</span> <span class="nb">Select-Object</span> <span class="n">-Skip</span> <span class="n">1</span> <span class="p">|</span>
   <span class="k">ForEach</span><span class="n">-Object</span> <span class="p">{</span> <span class="nv">$c</span> <span class="p">=</span> <span class="nv">$_</span> <span class="n">-split</span> <span class="s2">"</span><span class="se">`t</span><span class="s2">"</span><span class="p">;</span> <span class="k">if</span> <span class="p">(</span><span class="nv">$c</span><span class="p">[</span><span class="n">0</span><span class="p">]</span> <span class="o">-match</span> <span class="s1">'소방본부장|소방서장|도지사|관계인|안전관리자'</span><span class="p">)</span> <span class="p">{</span> <span class="s1">'{0}({1})'</span> <span class="o">-f</span> <span class="nv">$c</span><span class="p">[</span><span class="n">0</span><span class="p">],</span> <span class="nv">$c</span><span class="p">[</span><span class="n">2</span><span class="p">]</span> <span class="p">}</span> <span class="p">}</span>

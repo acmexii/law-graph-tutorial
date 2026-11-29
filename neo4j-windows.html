@@ -157,11 +157,11 @@
 <p><code>CurrentUser</code>가 <code>RemoteSigned</code>(또는 이미 <code>Unrestricted</code>)이면 됩니다. 인터넷에서 받은 서명 없는 스크립트는 여전히 막힙니다. 정책이 <code>Restricted</code>인 채로 <code>. .\env.ps1</code>을 실행하면 <code>running scripts is disabled on this system</code> 오류가 납니다. 회사 PC처럼 정책을 바꿀 수 없다면 창을 열 때마다 <code>Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass</code>를 먼저 실행하세요. 그 창에서만 적용되고 창을 닫으면 사라집니다.</p>
 </li>
 <li>
-<p><strong>실습 폴더를 git 저장소로 만듭니다.</strong> 이 폴더(<code>C:\lab\law-graph</code>)에서 5장부터 Claude Code를 열고 단계마다 커밋합니다. <code>.gitignore</code>에는 비밀번호가 담긴 <code>.env</code>, 8장의 <code>.mcp.json</code>, 파이썬 가상환경, Claude Code 개인 설정을 넣습니다.</p>
+<p><strong>실습 폴더를 git 저장소로 만듭니다.</strong> 이 폴더(<code>C:\lab\law-graph2</code>)에서 5장부터 Claude Code를 열고 단계마다 커밋합니다. <code>.gitignore</code>에는 비밀번호가 담긴 <code>.env</code>, 8장의 <code>.mcp.json</code>, 파이썬 가상환경, Claude Code 개인 설정을 넣습니다.</p>
 <p><strong>왜 하나요?</strong> 5장부터 Claude Code가 파일을 만들고 고칩니다. 단계마다 커밋해 두면 AI가 잘못 고쳤을 때 바로 되돌릴 수 있고, <code>.gitignore</code>로 비밀번호 파일이 실수로 공유되는 것을 처음부터 막습니다.</p>
 <p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
-<div class="copy hl"><pre><span></span><code><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span> <span class="p">|</span> <span class="nb">Out-Null</span>
-<span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<div class="copy hl"><pre><span></span><code><span class="nb">New-Item</span> <span class="n">-ItemType</span> <span class="n">Directory</span> <span class="n">-Force</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph2</span> <span class="p">|</span> <span class="nb">Out-Null</span>
+<span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph2</span>
 <span class="n">git</span> <span class="n">init</span>
 <span class="nb">Set-Content</span> <span class="n">-Encoding</span> <span class="n">ascii</span> <span class="p">.</span><span class="n">gitignore</span> <span class="s2">".env</span><span class="se">`n</span><span class="s2">.mcp.json</span><span class="se">`n</span><span class="s2">.venv/</span><span class="se">`n</span><span class="s2">__pycache__/</span><span class="se">`n</span><span class="s2">data/</span><span class="se">`n</span><span class="s2">.claude/settings.local.json"</span>
 <span class="nb">Get-Content</span> <span class="p">.</span><span class="n">gitignore</span>
@@ -179,7 +179,7 @@
 <li>
 <p><strong>실습용 인스턴스를 만듭니다.</strong> Neo4j Desktop에서 아래 순서대로 누르고 채웁니다.</p>
 <p><strong>왜 하나요?</strong> 인스턴스는 Desktop이 관리하는 Neo4j 데이터베이스 서버 하나입니다. 실습 전용 인스턴스를 따로 만들어 두면 다른 프로젝트의 데이터와 섞이지 않고, 문제가 생기면 이 인스턴스만 지우고 다시 만들 수 있습니다.</p>
-<figure><a href="img/desktop-create-instance.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="Neo4j Desktop에서 인스턴스를 만드는 순서. Instances 화면에서 Create instance를 누르고, Instance details 창의 네 칸을 채워 Create Instance를 누른 뒤, 목록에 생긴 law-graph의 Start를 눌러 Running을 확인합니다" src="img/desktop-create-instance.svg" loading="lazy" decoding="async"></a><figcaption>Neo4j Desktop에서 인스턴스를 만드는 순서. Instances 화면에서 Create instance를 누르고, Instance details 창의 네 칸을 채워 Create Instance를 누른 뒤, 목록에 생긴 law-graph의 Start를 눌러 Running을 확인합니다</figcaption></figure>
+<figure><a href="img/desktop-create-instance.svg" target="_blank" rel="noopener" title="크게 보기"><img alt="Neo4j Desktop에서 인스턴스를 만드는 순서. Instances 화면에서 Create instance를 누르고, Instance details 창의 네 칸을 채워 Create Instance를 누른 뒤, 목록에 생긴 law-graph2의 Start를 눌러 Running을 확인합니다" src="img/desktop-create-instance.svg" loading="lazy" decoding="async"></a><figcaption>Neo4j Desktop에서 인스턴스를 만드는 순서. Instances 화면에서 Create instance를 누르고, Instance details 창의 네 칸을 채워 Create Instance를 누른 뒤, 목록에 생긴 law-graph2의 Start를 눌러 Running을 확인합니다</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -206,11 +206,11 @@
 <td>③</td>
 <td>같은 창 아래</td>
 <td><strong>Create Instance</strong> 누르기</td>
-<td>목록에 <code>law-graph</code>가 <strong>Local instance</strong>로 나타남</td>
+<td>목록에 <code>law-graph2</code>가 <strong>Local instance</strong>로 나타남</td>
 </tr>
 <tr>
 <td>④</td>
-<td>목록의 <code>law-graph</code></td>
+<td>목록의 <code>law-graph2</code></td>
 <td><strong>Start</strong> 누르기</td>
 <td>상태가 <strong>Running</strong>(실행 중)으로 바뀜</td>
 </tr>
@@ -228,7 +228,7 @@
 <tbody>
 <tr>
 <td>Instance name</td>
-<td><code>law-graph</code></td>
+<td><code>law-graph2</code></td>
 <td>화면에 보이는 이름입니다</td>
 </tr>
 <tr>
@@ -267,7 +267,7 @@
 </tr>
 <tr>
 <td>인스턴스는 <strong>한 번에 하나만</strong> 실행</td>
-<td>다른 인스턴스가 Running이면 먼저 그것을 <strong>Stop</strong> 한 뒤 <code>law-graph</code>를 Start 합니다</td>
+<td>다른 인스턴스가 Running이면 먼저 그것을 <strong>Stop</strong> 한 뒤 <code>law-graph2</code>를 Start 합니다</td>
 </tr>
 </tbody>
 </table>
@@ -276,7 +276,7 @@
 <p><strong>비밀번호를 .env 파일로 전달합니다.</strong> 5단계에서 정한 비밀번호를 한 번 더 입력합니다. <code>Read-Host -AsSecureString</code>은 입력한 글자를 <code>*</code>로 가립니다. 두 번째 줄은 가린 값을 일반 문자열로 바꿔 환경변수에 넣습니다(Windows PowerShell 5.1과 7 모두 동작).</p>
 <p><strong>왜 하나요?</strong> 같은 비밀번호를 6장의 파이썬 코드와 8장의 MCP 서버가 함께 씁니다. 화면과 명령 기록에 남기지 않고 <code>.env</code> 한 곳에만 두면, 코드와 설정 파일을 공유해도 비밀번호는 새지 않습니다.</p>
 <p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
-<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph2</span>
 <span class="nv">$s</span> <span class="p">=</span> <span class="nb">Read-Host</span> <span class="n">-AsSecureString</span> <span class="s1">'Neo4j 비밀번호(5단계에서 정한 것)'</span>
 <span class="nv">$env:NEO4J_PASSWORD</span> <span class="p">=</span> <span class="no">[Net.NetworkCredential]</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="s1">''</span><span class="p">,</span> <span class="nv">$s</span><span class="p">).</span><span class="n">Password</span>
 <span class="nb">Set-Content</span> <span class="n">-Encoding</span> <span class="n">ascii</span> <span class="p">.</span><span class="n">env</span> <span class="s2">"NEO4J_PASSWORD=$env:NEO4J_PASSWORD"</span>
@@ -289,7 +289,7 @@
 <p><strong>창마다 쓸 설정 스크립트 env.ps1을 만듭니다.</strong> <code>.env</code>의 비밀번호를 환경변수로 읽고, 한글이 깨지지 않도록 콘솔·파이프·파이썬의 출력 인코딩을 UTF-8로 맞춥니다.</p>
 <p><strong>왜 하나요?</strong> 새 PowerShell 창은 환경변수도 인코딩 설정도 모두 기본값으로 시작합니다. 창을 열 때마다 여러 줄을 손으로 치면 하나쯤 빠뜨리기 쉽고, 그러면 「어제는 됐는데 오늘은 비밀번호 오류」나 「한글이 깨진다」가 생깁니다. 한 파일로 만들어 두면 한 줄로 같은 상태를 만들 수 있습니다.</p>
 <p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
-<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph2</span>
 <span class="nb">Set-Content</span> <span class="n">-Encoding</span> <span class="n">ascii</span> <span class="n">env</span><span class="p">.</span><span class="n">ps1</span> <span class="sh">@'</span>
 <span class="sh"># Load .env (KEY=VALUE) into this PowerShell session</span>
 <span class="sh">Get-Content "$PSScriptRoot\.env" | ForEach-Object {</span>
@@ -308,7 +308,7 @@
 
 <p><code>.Length</code>가 0이 아닌 숫자를 출력하면 됩니다. 이제부터 <strong>새 PowerShell 창을 열 때마다</strong> 이 두 줄로 시작합니다.</p>
 <p><strong>▶ 작업 창(Windows PowerShell)에 입력</strong></p>
-<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph</span>
+<div class="copy hl"><pre><span></span><code><span class="nb">Set-Location</span> <span class="n">C</span><span class="p">:\</span><span class="n">lab</span><span class="p">\</span><span class="n">law-graph2</span>
 <span class="p">.</span> <span class="p">.\</span><span class="n">env</span><span class="p">.</span><span class="n">ps1</span>
 </code></pre></div>
 
@@ -337,7 +337,7 @@
 </table>
 </li>
 <li>
-<p><strong>Neo4j Browser로 접속합니다.</strong> <code>law-graph</code>가 Running 상태인지 확인한 뒤 웹 브라우저로 <code>http://localhost:7474</code>를 엽니다(Desktop에서 <code>law-graph</code>의 <strong>Connect</strong>를 눌러 여는 <strong>Query</strong> 도구도 같은 데이터베이스에 접속하며, 질의를 붙여 넣고 실행하는 방법은 같습니다). 「Connect to instance」 창에 연결 주소 <code>neo4j://localhost:7687</code>이 채워져 있습니다. Database user에 <code>neo4j</code>, Password에 5단계의 비밀번호를 입력하고 Connect를 누릅니다.</p>
+<p><strong>Neo4j Browser로 접속합니다.</strong> <code>law-graph2</code>가 Running 상태인지 확인한 뒤 웹 브라우저로 <code>http://localhost:7474</code>를 엽니다(Desktop에서 <code>law-graph2</code>의 <strong>Connect</strong>를 눌러 여는 <strong>Query</strong> 도구도 같은 데이터베이스에 접속하며, 질의를 붙여 넣고 실행하는 방법은 같습니다). 「Connect to instance」 창에 연결 주소 <code>neo4j://localhost:7687</code>이 채워져 있습니다. Database user에 <code>neo4j</code>, Password에 5단계의 비밀번호를 입력하고 Connect를 누릅니다.</p>
 <p><strong>왜 하나요?</strong> 4장부터 모든 Cypher 질의를 Neo4j Browser에 붙여 넣어 실행합니다. 6장의 파이썬 코드와 8장의 MCP 서버도 같은 주소(<code>localhost:7687</code>)로 접속하므로, 여기서 접속되면 이후 단계의 연결 준비도 끝난 것입니다.</p>
 <figure><a href="img/gl-01-browser-login.webp" target="_blank" rel="noopener" title="크게 보기"><img alt="Neo4j Browser 첫 화면 「Connect to instance」 — 연결 주소 neo4j://localhost:7687, 사용자 neo4j" src="img/gl-01-browser-login.webp" loading="lazy" decoding="async"></a><figcaption>Neo4j Browser 첫 화면 「Connect to instance」 — 연결 주소 neo4j://localhost:7687, 사용자 neo4j</figcaption></figure>
 <p>위쪽 입력칸에 질의를 입력하고 Run(또는 Ctrl+Enter)을 누르면 결과가 아래에 쌓입니다. 한글은 Browser에서 그대로 입력하고 볼 수 있습니다.</p>
@@ -345,7 +345,7 @@
 </ol>
 <div class="admonition note">
 <p class="admonition-title">비밀번호가 보이는 곳</p>
-<p>화면과 명령 기록에는 비밀번호가 남지 않지만, <code>C:\lab\law-graph\.env</code> 파일에는 값이 들어 있습니다. 여러 사람이 쓰는 PC라면 실습용으로만 쓰는 비밀번호를 정하세요.</p>
+<p>화면과 명령 기록에는 비밀번호가 남지 않지만, <code>C:\lab\law-graph2\.env</code> 파일에는 값이 들어 있습니다. 여러 사람이 쓰는 PC라면 실습용으로만 쓰는 비밀번호를 정하세요.</p>
 </div>
 <h2 id="확인">확인<a class="anchor" href="#확인" title="Permanent link">#</a></h2>
 <p>두 가지를 확인합니다. 모두 확인되면 다음 장으로 넘어갑니다.</p>
@@ -386,12 +386,12 @@
 <tbody>
 <tr>
 <td>멈추기</td>
-<td>Desktop에서 <code>law-graph</code>의 <strong>Stop</strong></td>
+<td>Desktop에서 <code>law-graph2</code>의 <strong>Stop</strong></td>
 <td>그대로 남음</td>
 </tr>
 <tr>
 <td>다시 켜기</td>
-<td>Desktop에서 <code>law-graph</code>의 <strong>Start</strong>. 작업 창은 새로 열 때마다 <code>Set-Location C:\lab\law-graph; . .\env.ps1</code></td>
+<td>Desktop에서 <code>law-graph2</code>의 <strong>Start</strong>. 작업 창은 새로 열 때마다 <code>Set-Location C:\lab\law-graph2; . .\env.ps1</code></td>
 <td>멈추기 전 그대로</td>
 </tr>
 <tr>
@@ -401,7 +401,7 @@
 </tr>
 <tr>
 <td>완전히 처음부터</td>
-<td>Desktop에서 <code>law-graph</code>를 Stop 한 뒤 인스턴스 메뉴에서 삭제하고 5단계부터 다시</td>
+<td>Desktop에서 <code>law-graph2</code>를 Stop 한 뒤 인스턴스 메뉴에서 삭제하고 5단계부터 다시</td>
 <td>모두 사라짐</td>
 </tr>
 </tbody>
@@ -425,7 +425,7 @@
 <p><strong>Neo4j Browser에서 비밀번호가 틀렸다고 나옵니다(<code>The client is unauthorized due to authentication failure.</code>)</strong></p>
 <ul>
 <li>원인: 5단계에서 정한 비밀번호와 다르게 입력했습니다. 사용자 이름은 <code>neo4j</code>입니다.</li>
-<li>조치: 비밀번호가 기억나지 않으면 <code>law-graph</code>를 Stop 한 뒤 삭제하고 5단계부터 새로 만듭니다(아직 데이터가 없으므로 잃을 것이 없습니다). 6단계의 <code>.env</code>도 새 비밀번호로 다시 만듭니다.</li>
+<li>조치: 비밀번호가 기억나지 않으면 <code>law-graph2</code>를 Stop 한 뒤 삭제하고 5단계부터 새로 만듭니다(아직 데이터가 없으므로 잃을 것이 없습니다). 6단계의 <code>.env</code>도 새 비밀번호로 다시 만듭니다.</li>
 </ul>
 <p><strong><code>. .\env.ps1</code>에서 「이 시스템에서 스크립트를 실행할 수 없으므로…」가 나옵니다</strong></p>
 <ul>
@@ -457,12 +457,12 @@
 <tr>
 <td>실행 정책, 실습 폴더와 git 저장소, <code>.gitignore</code> 준비</td>
 <td>작업 창</td>
-<td><code>C:\lab\law-graph</code></td>
+<td><code>C:\lab\law-graph2</code></td>
 </tr>
 <tr>
-<td>Neo4j Desktop 설치, <code>law-graph</code> 인스턴스 만들고 시작</td>
+<td>Neo4j Desktop 설치, <code>law-graph2</code> 인스턴스 만들고 시작</td>
 <td>Neo4j Desktop</td>
-<td>Local instance <code>law-graph</code>, Running 상태</td>
+<td>Local instance <code>law-graph2</code>, Running 상태</td>
 </tr>
 <tr>
 <td>비밀번호를 <code>.env</code>에 저장, <code>env.ps1</code> 작성</td>
@@ -476,7 +476,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>기억할 것:</strong> 실습하는 동안 Neo4j Desktop을 열어 두고 <code>law-graph</code>를 Running 상태로 둡니다. Cypher 질의는 <strong>Neo4j Browser</strong>에, PowerShell 명령은 <strong>작업 창</strong>에 입력합니다. 새 작업 창을 열면 언제나 <code>Set-Location C:\lab\law-graph; . .\env.ps1</code>부터 실행합니다.</p>
+<p><strong>기억할 것:</strong> 실습하는 동안 Neo4j Desktop을 열어 두고 <code>law-graph2</code>를 Running 상태로 둡니다. Cypher 질의는 <strong>Neo4j Browser</strong>에, PowerShell 명령은 <strong>작업 창</strong>에 입력합니다. 새 작업 창을 열면 언제나 <code>Set-Location C:\lab\law-graph2; . .\env.ps1</code>부터 실행합니다.</p>
 <p><strong>다음 장(4장)에서 할 일:</strong> 지금 접속한 Neo4j Browser에서 작은 연습용 그래프(위험물안전관리법 제15조 일부)를 직접 만들고 조회하면서 <code>CREATE</code>·<code>MERGE</code>·<code>MATCH</code> 같은 Cypher 기본 문법을 익힙니다.</p>
 <h2 id="확인-문제">확인 문제<a class="anchor" href="#확인-문제" title="Permanent link">#</a></h2>
 <details class="answer">

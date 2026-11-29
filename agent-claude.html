@@ -11,7 +11,7 @@
 <meta property="og:description" content="앞 장에서 Hark Pro가 만든 법령 모니터 스킬 `skill-permit-law-monitor`를 Claude Desktop에 설치해, 범용 프론티어 모델인 Claude로도 자율 에이전트와 같은 법령 개정 추적 기능을 구현합니다. 이번에는 「폐기물」 관련 법령과 하위 훈령을 감시하게 하고, 매일 오전 9시에 실행되는 Claude 스케줄러(예약된 작업)로 등록합니다.">
 <meta property="og:url" content="https://www.uengine.org/docs/graphrag-law-windows/agent-claude.html">
 <meta property="og:image" content="https://www.uengine.org/docs/graphrag-law-windows/img/article15-graph.webp">
-<link rel="icon" href="https://www.uengine.org/images/favicon.png" type="image/png" sizes="any">
+<link rel="icon" href="../../images/favicon.png" type="image/png" sizes="any">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="assets/docs.css">
 <link rel="stylesheet" href="assets/code.css">
@@ -29,8 +29,8 @@
     <div id="results" class="results" hidden></div>
   </div>
   <nav class="links">
-    <a href="https://www.uengine.org/contents/axschool.html">AX School</a>
-    <a href="https://www.uengine.org/index.html">uEngine</a>
+    <a href="../../contents/axschool.html">AX School</a>
+    <a href="../../index.html">uEngine</a>
     <button id="theme" type="button" aria-label="낮/밤 테마 바꾸기">◐</button>
   </nav>
 </header>
@@ -129,7 +129,12 @@
 <p><strong>왜 하나요?</strong> 예약된 작업은 내 PC의 Claude Desktop이 정해진 시각에 대화를 새로 열어 실행합니다. 웹 브라우저의 claude.ai가 아니라 데스크톱 앱을 쓰는 이유입니다.</p>
 </li>
 <li>
-<p><strong>스킬을 설치합니다.</strong> 새 대화를 열고 아래 요청을 입력합니다. 주소의 <code>acmexii/skill-permit-law-monitor</code> 자리에는 <strong>앞 장에서 Hark Pro가 내 GitHub에 푸시한 스킬 저장소</strong>를 넣습니다.</p>
+<p><strong>새 프로젝트 「Law」를 만듭니다.</strong> 왼쪽 메뉴에서 <strong>새로 만들기 → 새 프로젝트</strong>를 누르고, <strong>이름</strong>에 <code>Law</code>를 입력한 뒤 <strong>프로젝트 생성</strong>을 누릅니다. 「어떤 작업을 하고 싶으신가요?」와 「컨텍스트」는 비워 두어도 됩니다. 만든 프로젝트는 왼쪽 메뉴에 <code>Law</code>로 나타나고, 이후 단계는 모두 이 프로젝트 안에서 진행합니다.</p>
+<figure><a href="img/claude-new-project.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/claude-new-project.webp" alt="Claude Desktop의 새 프로젝트 창. 이름 칸에 Law를 입력하고 프로젝트 생성을 누릅니다. 왼쪽 메뉴 고정됨 아래에 Law 프로젝트가 보입니다" width="960" height="578" style="width:620px;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>Claude Desktop의 새 프로젝트 창. 이름 칸에 Law를 입력하고 프로젝트 생성을 누릅니다. 왼쪽 메뉴 고정됨 아래에 Law 프로젝트가 보입니다</figcaption></figure>
+<p><strong>왜 하나요?</strong> 프로젝트는 한 가지 업무에 관한 대화, 스킬 사용 기록, 예약 작업을 한데 모아 두는 공간입니다. 법령 모니터 업무를 <code>Law</code> 프로젝트로 묶어 두면 Claude가 앞선 대화의 맥락(감시 분야, 보고 형식)을 이어서 쓰고, 나중에 결과를 찾기도 쉽습니다.</p>
+</li>
+<li>
+<p><strong>스킬을 설치합니다.</strong> <code>Law</code> 프로젝트에서 새 대화를 열고 아래 요청을 입력합니다. 주소의 <code>acmexii/skill-permit-law-monitor</code> 자리에는 <strong>앞 장에서 Hark Pro가 내 GitHub에 푸시한 스킬 저장소</strong>를 넣습니다.</p>
 <p><strong>▶ Claude Desktop 대화창에 붙여 넣기</strong></p>
 <div class="copy hl"><pre><span></span><code>https://github.com/acmexii/skill-permit-law-monitor 스킬 설치해.
 </code></pre></div>
@@ -143,7 +148,7 @@
 <div class="copy hl"><pre><span></span><code>스킬 목록 확인해 줘
 </code></pre></div>
 
-<p>답에 방금 설치한 <code>skill-permit-law-monitor</code> 스킬과 그 설명이 보이면 됩니다. 스킬 이름은 만들 때마다 달라질 수 있으므로, 앞 장에서 다른 이름으로 만들어졌다면 그 이름이 보이는지 확인하고 다음 단계의 요청에도 그 이름을 넣습니다. 보이지 않으면 2단계의 저장소 주소가 맞는지, 저장소가 공개로 되어 있는지 확인하고 다시 설치합니다.</p>
+<p>답에 방금 설치한 <code>skill-permit-law-monitor</code> 스킬과 그 설명이 보이면 됩니다. 스킬 이름은 만들 때마다 달라질 수 있으므로, 앞 장에서 다른 이름으로 만들어졌다면 그 이름이 보이는지 확인하고 다음 단계의 요청에도 그 이름을 넣습니다. 보이지 않으면 3단계의 저장소 주소가 맞는지, 저장소가 공개로 되어 있는지 확인하고 다시 설치합니다.</p>
 <p><strong>왜 하나요?</strong> 설치된 스킬은 이름과 설명으로 구분됩니다. 다음 단계에서 「<code>skill-permit-law-monitor</code> 스킬을 사용해서」라고 말할 때 Claude가 정확히 이 스킬을 고르도록, 이름이 제대로 등록되었는지 먼저 확인합니다.</p>
 </li>
 <li>
@@ -156,12 +161,13 @@
 <p><strong>왜 하나요?</strong> 스킬은 분야에 매이지 않게 일반화해 두었기 때문에, 분야 이름만 바꾸면 근거 법령과 소관 기관을 새로 찾아 같은 방식으로 감시합니다. 권한을 허용하는 이유는 Claude가 내 PC와 인터넷에서 일하려면 사람의 승인이 먼저 있어야 하기 때문입니다. 처음 한 번 허용해 두면 예약 실행 때 멈추지 않습니다.</p>
 </li>
 <li>
-<p><strong>매일 오전 9시 예약된 작업으로 등록합니다.</strong> 「주기적으로」라고만 말하면 실행 시각이 정해지지 않습니다. 시각을 분명히 정해 예약 작업으로 등록하게 합니다.</p>
+<p><strong>매일 오전 9시 예약된 작업으로 등록합니다.</strong> 「주기적으로」라고만 말하면 실행 시각이 정해지지 않습니다. 시각과 받을 곳을 분명히 정해 예약 작업으로 등록하게 합니다.</p>
+<figure><a href="img/claude-schedule-gmail.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/claude-schedule-gmail.webp" alt="Law 프로젝트에서 매일 아침 9시 메일 보고를 요청한 화면. 오른쪽 스레드 창에 Gmail 연결 카드와 예약 안내가 보입니다" width="960" height="600" style="width:620px;max-width:100%;height:auto" loading="lazy" decoding="async"></a><figcaption>Law 프로젝트에서 매일 아침 9시 메일 보고를 요청한 화면. 오른쪽 스레드 창에 Gmail 연결 카드와 예약 안내가 보입니다</figcaption></figure>
 <p><strong>▶ Claude Desktop 대화창에 붙여 넣기</strong></p>
-<div class="copy hl"><pre><span></span><code>그리고, 해당 법령 보고 업무를 매일 오전 9시에 예약된 작업으로 등록해
+<div class="copy hl"><pre><span></span><code>해당 개정법령 보고 업무를 매일 오전 9시에 예약된 작업으로 등록하고 내 G-Mail로 보내줘
 </code></pre></div>
 
-<p>등록이 끝나면 Claude Desktop 왼쪽 메뉴의 <strong>예약됨</strong>을 열어, 매일 오전 9:00에 실행되는 작업이 목록에 있는지 확인합니다.</p>
+<p>Gmail이 아직 연결되어 있지 않으면 오른쪽 스레드 창에 <strong>Gmail 연결</strong> 카드가 나옵니다. <strong>연결</strong>을 눌러 내 Google 계정으로 로그인해 연결해야 보고 메일이 나갑니다. 등록이 끝나면 Claude Desktop 왼쪽 메뉴의 <strong>예약됨</strong>을 열어, 매일 오전 9:00에 실행되는 작업이 목록에 있는지 확인합니다.</p>
 <p><strong>왜 하나요?</strong> Claude 스케줄러에 예약된 작업으로 등록하면 내가 대화를 열지 않아도 매일 같은 시각에 같은 지시로 실행됩니다. 결과는 매일 새 대화로 남아 개정 이력처럼 쌓입니다. 예약은 PC가 켜져 있고 Claude Desktop이 실행 중일 때 동작합니다.</p>
 </li>
 </ol>
@@ -174,6 +180,10 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>왼쪽 메뉴</td>
+<td><code>Law</code> 프로젝트가 보임</td>
+</tr>
 <tr>
 <td>스킬 목록</td>
 <td><code>skill-permit-law-monitor</code> 스킬이 이름·설명과 함께 보임</td>
@@ -188,7 +198,7 @@
 </tr>
 <tr>
 <td>다음 날 오전 9시 이후</td>
-<td>예약 실행으로 생긴 새 보고 대화</td>
+<td>예약 실행으로 생긴 새 보고 대화와 내 Gmail로 온 보고 메일</td>
 </tr>
 </tbody>
 </table>
@@ -203,6 +213,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>새 프로젝트 만들기</td>
+<td>Claude Desktop 왼쪽 메뉴</td>
+<td><code>Law</code> 프로젝트</td>
+</tr>
 <tr>
 <td>GitHub의 스킬 설치</td>
 <td>Claude Desktop 대화창</td>
@@ -219,9 +234,9 @@
 <td>폐기물 법령 감시 목록과 첫 보고</td>
 </tr>
 <tr>
-<td>매일 9시 예약 등록</td>
-<td>Claude Desktop 대화창, 예약됨 메뉴</td>
-<td>매일 실행되는 예약 작업</td>
+<td>매일 9시 예약 등록, Gmail 연결</td>
+<td>Claude Desktop 대화창, 오른쪽 스레드 창, 예약됨 메뉴</td>
+<td>매일 실행되어 메일로 오는 보고</td>
 </tr>
 </tbody>
 </table>
@@ -238,7 +253,7 @@
 </details>
     </article>
     <nav class="pager"><a class="prev" href="agent-hark.html"><span>이전</span>Hark Pro로 심플 구현해 보기</a><a class="next" href="overview.html"><span>다음</span>무엇을 만들고, 무엇이 필요한가</a></nav>
-    <footer class="foot">© uEngine Solutions · <a href="https://www.uengine.org/contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
+    <footer class="foot">© uEngine Solutions · <a href="../../contents/contactus.html">문의하기</a> · 이 교재는 Windows PC(PowerShell 5.1·7)에 Neo4j Desktop을 설치하고 위험물안전관리법 하나로 따라 하는 법령 GraphRAG 실습입니다. Claude Code가 쓴 코드·설계·답은 미리 실행해 둔 기록입니다. 모델이 쓰는 문장과 Cypher는 실행할 때마다 달라질 수 있고, 법령 해석은 반드시 원문으로 확인해야 합니다.</footer>
   </main>
   <aside class="toc"><div class="toc-head">이 장에서</div><ul><li><a href="#무엇을-왜">무엇을 · 왜</a></li><li><a href="#따라-하기">따라 하기</a></li><li><a href="#확인">확인</a></li><li><a href="#정리와-다음-장">정리와 다음 장</a></li><li><a href="#확인-문제">확인 문제</a></li></ul></aside>
 </div>

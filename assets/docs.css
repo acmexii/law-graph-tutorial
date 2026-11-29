@@ -63,7 +63,7 @@ a:hover { text-decoration: underline; }
 .side.compact .nav-part { margin: 6px 0 2px 8px; font-size: 11.5px; }
 .side.compact .nav-group + .nav-part { margin-top: 4px; }
 .side.compact .nav-group + ul { margin-top: 2px; }
-.side.compact .nav-sep { margin: 14px 8px 12px; }
+.side.compact .nav-sep { margin: 8px 8px 6px; }
 .side ul { list-style: none; margin: 0; padding: 0; }
 .side a { display: flex; gap: 9px; padding: 6px 10px; border-radius: 8px; color: var(--dim); line-height: 1.45; }
 .side a:hover { background: var(--panel); text-decoration: none; color: var(--fg); }
